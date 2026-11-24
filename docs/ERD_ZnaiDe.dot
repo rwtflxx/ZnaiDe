@@ -1,0 +1,25 @@
+digraph ERD {
+  graph [rankdir=LR, bgcolor="white", fontname="DejaVu Sans", label="ЗнайДе · ERD (9 tables)", labelloc=t, fontsize=20, pad="0.3", nodesep="0.55", ranksep="0.85", splines=polyline];
+  node [shape=record, style="filled,rounded", fillcolor="#f7fafc", color="#94a3b8", fontname="DejaVu Sans", fontsize=10];
+  edge [color="#64748b", arrowsize=0.7, penwidth=1.1];
+  Users [label="{Users|PK UserId\lDisplayName\lEmail (UNIQUE)\lPasswordHash\lRole / IsBlocked\lCreatedAt\l}"];
+  Categories [label="{Categories|PK CategoryId\lName\lIsActive\l}"];
+  Locations [label="{Locations|PK LocationId\lDistrict\lName\lIsActive\l}"];
+  Listings [fillcolor="#dbeafe", color="#3b82f6", label="{Listings|PK ListingId\lFK AuthorId, CategoryId, LocationId\lType / Title / Description\lPlaceDetails / EventDate\lLatitude / Longitude (NULL)\lStatus / ClosedReason / ClosedAt\lCreatedAt / UpdatedAt\l}"];
+  ListingPhotos [label="{ListingPhotos|PK PhotoId\lFK ListingId\lStorageKey / ContentType\lIsPrimary / FileSizeBytes\l}"];
+  Applications [fillcolor="#e0f2fe", label="{Applications|PK ApplicationId\lFK ListingId / ApplicantId\lInitialText\lStatus / IsActive\lCreatedAt / ReviewedAt\l}"];
+  Messages [label="{Messages|PK MessageId\lFK ApplicationId / SenderId\lBody / SentAt\l}"];
+  MessageAttachments [label="{MessageAttachments|PK AttachmentId\lFK MessageId\lStorageKey / ContentType\lFileSizeBytes\l}"];
+  Returns [label="{Returns|PK ReturnId\lFK ApplicationId + ListingId\lFK InitiatedByUserId\lFK ConfirmedByUserId\lStatus / InitiatedAt / ConfirmedAt\l}"];
+  Users -> Listings [label="1 : N · AuthorId"];
+  Categories -> Listings [label="1 : N"];
+  Locations -> Listings [label="1 : N"];
+  Listings -> ListingPhotos [label="1 : N"];
+  Listings -> Applications [label="1 : N"];
+  Users -> Applications [label="1 : N · ApplicantId"];
+  Applications -> Messages [label="1 : N"];
+  Users -> Messages [label="1 : N · SenderId"];
+  Messages -> MessageAttachments [label="1 : N"];
+  Applications -> Returns [label="1 : 0..1"];
+  Users -> Returns [label="1 : N · actors"];
+}

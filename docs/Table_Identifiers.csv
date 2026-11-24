@@ -1,0 +1,68 @@
+﻿Таблиця,Поле,Тип SQL Server,NULL,Ключ
+Users,UserId,INT,NOT NULL,PK
+Users,DisplayName,NVARCHAR(100),NOT NULL,
+Users,Email,NVARCHAR(255),NOT NULL,
+Users,PasswordHash,NVARCHAR(500),NOT NULL,
+Users,Role,NVARCHAR(10),NOT NULL,
+Users,IsBlocked,BIT,NOT NULL,
+Users,CreatedAt,DATETIME2(0),NOT NULL,
+Categories,CategoryId,INT,NOT NULL,PK
+Categories,Name,NVARCHAR(100),NOT NULL,
+Categories,IsActive,BIT,NOT NULL,
+Locations,LocationId,INT,NOT NULL,PK
+Locations,District,NVARCHAR(100),NOT NULL,
+Locations,Name,NVARCHAR(150),NOT NULL,
+Locations,IsActive,BIT,NOT NULL,
+Listings,ListingId,INT,NOT NULL,PK
+Listings,AuthorId,INT,NOT NULL,FK
+Listings,CategoryId,INT,NOT NULL,FK
+Listings,LocationId,INT,NOT NULL,FK
+Listings,Type,NVARCHAR(10),NOT NULL,
+Listings,Title,NVARCHAR(150),NOT NULL,
+Listings,Description,NVARCHAR(2000),NOT NULL,
+Listings,PlaceDetails,NVARCHAR(250),NULL,
+Listings,EventDate,DATE,NOT NULL,
+Listings,Latitude,"DECIMAL(9,6)",NULL,
+Listings,Longitude,"DECIMAL(9,6)",NULL,
+Listings,Status,NVARCHAR(12),NOT NULL,
+Listings,ClosedReason,NVARCHAR(30),NULL,
+Listings,ClosedAt,DATETIME2(0),NULL,
+Listings,CreatedAt,DATETIME2(0),NOT NULL,
+Listings,UpdatedAt,DATETIME2(0),NOT NULL,
+ListingPhotos,PhotoId,INT,NOT NULL,PK
+ListingPhotos,ListingId,INT,NOT NULL,FK
+ListingPhotos,StorageKey,NVARCHAR(450),NOT NULL,
+ListingPhotos,OriginalFileName,NVARCHAR(255),NOT NULL,
+ListingPhotos,ContentType,NVARCHAR(50),NOT NULL,
+ListingPhotos,FileSizeBytes,BIGINT,NOT NULL,
+ListingPhotos,IsPrimary,BIT,NOT NULL,
+ListingPhotos,UploadedAt,DATETIME2(0),NOT NULL,
+Applications,ApplicationId,INT,NOT NULL,PK
+Applications,ListingId,INT,NOT NULL,FK
+Applications,ApplicantId,INT,NOT NULL,FK
+Applications,InitialText,NVARCHAR(1000),NOT NULL,
+Applications,Status,NVARCHAR(16),NOT NULL,
+Applications,IsActive,BIT,NOT NULL,
+Applications,CreatedAt,DATETIME2(0),NOT NULL,
+Applications,ReviewedAt,DATETIME2(0),NULL,
+Applications,CompletedAt,DATETIME2(0),NULL,
+Messages,MessageId,INT,NOT NULL,PK
+Messages,ApplicationId,INT,NOT NULL,FK
+Messages,SenderId,INT,NOT NULL,FK
+Messages,Body,NVARCHAR(2000),NULL,
+Messages,SentAt,DATETIME2(0),NOT NULL,
+MessageAttachments,AttachmentId,INT,NOT NULL,PK
+MessageAttachments,MessageId,INT,NOT NULL,FK
+MessageAttachments,StorageKey,NVARCHAR(450),NOT NULL,
+MessageAttachments,OriginalFileName,NVARCHAR(255),NOT NULL,
+MessageAttachments,ContentType,NVARCHAR(50),NOT NULL,
+MessageAttachments,FileSizeBytes,BIGINT,NOT NULL,
+MessageAttachments,UploadedAt,DATETIME2(0),NOT NULL,
+Returns,ReturnId,INT,NOT NULL,PK
+Returns,ApplicationId,INT,NOT NULL,FK
+Returns,ListingId,INT,NOT NULL,FK
+Returns,InitiatedByUserId,INT,NOT NULL,FK
+Returns,ConfirmedByUserId,INT,NULL,FK
+Returns,Status,NVARCHAR(12),NOT NULL,
+Returns,InitiatedAt,DATETIME2(0),NOT NULL,
+Returns,ConfirmedAt,DATETIME2(0),NULL,

@@ -1,0 +1,35 @@
+# Visual Studio / .NET
+.vs/
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+
+# SQL Server data files and backups (keep .sql scripts)
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.bacpac
+
+# User-uploaded files / runtime content
+**/uploads/
+**/private-files/
+
+# Temporary, exported, and duplicate files
+SQLQuery*.sql
+*.tmp
+*.log
+*.zip
+ZnaiDe_Database_Stage1/
