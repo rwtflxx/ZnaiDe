@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LostFound.Data/LostFound.Data.csproj" />
+  <Project Path="ZnaiDe.Web/ZnaiDe.Web.csproj" />
+</Solution>
