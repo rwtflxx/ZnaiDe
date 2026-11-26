@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="LostFound.Data/LostFound.Data.csproj" />
+  <Project Path="LostFound.Tests/LostFound.Tests.csproj" Id="f57b851c-a487-4df4-9e00-792134ba8138" />
   <Project Path="ZnaiDe.Web/ZnaiDe.Web.csproj" />
 </Solution>
