@@ -1,13 +1,22 @@
-using Microsoft.AspNetCore.Mvc;
+
+using LostFound.Data;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace ZnaiDe.Web.Pages
-{
-    public class IndexModel : PageModel
-    {
-        public void OnGet()
-        {
+namespace ZnaiDe.Web.Pages;
 
-        }
+public class IndexModel : PageModel
+{
+    private readonly CategoryRepository _categoryRepository;
+
+    public List<Category> Categories { get; private set; } = new();
+
+    public IndexModel(CategoryRepository categoryRepository)
+    {
+        _categoryRepository = categoryRepository;
+    }
+
+    public async Task OnGetAsync()
+    {
+        Categories = await _categoryRepository.GetAllAsync();
     }
 }
