@@ -1,0 +1,104 @@
+@page
+@model ZnaiDe.Web.Pages.Account.DashboardModel
+@{
+    ViewData["Title"] = "Мій кабінет";
+}
+
+@if (Model.Dashboard is { } dashboard)
+{
+    <section class="py-3">
+        <h1 class="h2 fw-bold mb-2">Мій кабінет</h1>
+        <p class="text-muted mb-4">Ваш профіль та власні оголошення в «ЗнайДе».</p>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">👤 Мій профіль</h2>
+                        <dl class="mb-0">
+                            <dt>Ім'я</dt>
+                            <dd>@dashboard.User.DisplayName</dd>
+                            <dt>Електронна пошта</dt>
+                            <dd class="text-break">@dashboard.User.Email</dd>
+                            <dt>Роль</dt>
+                            <dd>@(dashboard.User.Role == "Admin" ? "Адміністратор" : "Користувач")</dd>
+                            <dt>Дата реєстрації</dt>
+                            <dd>@dashboard.User.CreatedAt.ToString("dd.MM.yyyy")</dd>
+                        </dl>
+                        <p class="small text-muted mb-0">Редагування профілю додамо пізніше.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-4">
+                        <div class="card shadow-sm h-100"><div class="card-body">
+                            <div class="text-muted small">Усі мої оголошення</div>
+                            <div class="fs-2 fw-bold">@dashboard.Listings.Count</div>
+                        </div></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="card shadow-sm h-100"><div class="card-body">
+                            <div class="text-muted small">Активні</div>
+                            <div class="fs-2 fw-bold">@dashboard.ActiveCount</div>
+                        </div></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="card shadow-sm h-100"><div class="card-body">
+                            <div class="text-muted small">Загублено / Знайдено</div>
+                            <div class="fs-2 fw-bold">@dashboard.LostCount / @dashboard.FoundCount</div>
+                        </div></div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">Мої оголошення</h2>
+
+                        @if (dashboard.Listings.Count == 0)
+                        {
+                            <div class="alert alert-light border mb-0">
+                                Ви ще не створювали оголошень. Створення оголошень додамо наступним етапом.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var item in dashboard.Listings)
+                                {
+                                    <div class="list-group-item px-0">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                                            <div>
+                                                <div class="fw-semibold">@item.Title</div>
+                                                <div class="text-muted small">
+                                                    @(item.Type == "Found" ? "Знайдено" : "Загублено") ·
+                                                    @item.CategoryName · @item.District ·
+                                                    @item.EventDate.ToString("dd.MM.yyyy")
+                                                </div>
+                                            </div>
+                                            <span class="badge @(item.Status == "Active" ? "bg-success" : "bg-secondary")">
+                                                @(item.Status == "Active" ? "Активне" : item.Status == "Closed" ? "Закрите" : "Приховане")
+                                            </span>
+                                        </div>
+                                        @if (item.Status == "Active")
+                                        {
+                                            <a class="small" asp-page="/Listings/Details" asp-route-id="@item.ListingId">
+                                                Переглянути оголошення
+                                            </a>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light border mt-4">
+            <strong>Наступні можливості:</strong> створення й редагування оголошень,
+            мої заявки та приватні повідомлення. Наразі ці дії ще не реалізовано.
+        </div>
+    </section>
+}

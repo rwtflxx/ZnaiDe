@@ -82,6 +82,9 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
+                                <a class="nav-link" asp-page="/Account/Index">Мій кабінет</a>
+                            </li>
+                            <li class="nav-item">
                                 <span class="nav-link fw-bold">
                                     👤 @User.Identity.Name
                                 </span>
