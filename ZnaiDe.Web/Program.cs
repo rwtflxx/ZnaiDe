@@ -16,6 +16,11 @@ var connectionString = builder.Configuration
 builder.Services.AddScoped<CategoryRepository>(
     _ => new CategoryRepository(connectionString));
 
+
+builder.Services.AddScoped<ListingRepository>(
+    _ => new ListingRepository(connectionString));
+
+
 var app = builder.Build();
 
 // Налаштування обробки HTTP-запитів
