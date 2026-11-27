@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -17,14 +18,13 @@
     <link rel="stylesheet"
           href="~/ZnaiDe.Web.styles.css"
           asp-append-version="true" />
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light
-                    bg-white border-bottom shadow-sm mb-4">
-
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-4">
             <div class="container">
 
                 <a class="navbar-brand fw-bold"
@@ -77,6 +77,43 @@
                             </a>
                         </li>
 
+                        @* Меню користувача *@
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link fw-bold">
+                                    👤 @User.Identity.Name
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form method="post"
+                                      asp-page="/Account/Logout">
+                                    <button type="submit"
+                                            class="nav-link btn btn-link">
+                                        Вийти
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-page="/Account/Login">
+                                    Увійти
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-page="/Account/Register">
+                                    Реєстрація
+                                </a>
+                            </li>
+                        }
+
                     </ul>
                 </div>
             </div>
@@ -97,8 +134,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
-    </script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="~/js/site.js"
             asp-append-version="true"></script>
