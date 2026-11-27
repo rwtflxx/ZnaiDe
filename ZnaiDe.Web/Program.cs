@@ -1,10 +1,14 @@
-
+using Microsoft.AspNetCore.Identity;
 using LostFound.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Підключаємо Razor Pages
 builder.Services.AddRazorPages();
+
+builder.Services.AddScoped<
+    IPasswordHasher<UserAccount>,
+    PasswordHasher<UserAccount>>();
 
 // Отримуємо рядок підключення до SQL Server
 var connectionString = builder.Configuration
@@ -19,6 +23,9 @@ builder.Services.AddScoped<CategoryRepository>(
 
 builder.Services.AddScoped<ListingRepository>(
     _ => new ListingRepository(connectionString));
+
+builder.Services.AddScoped<UserRepository>(
+    _ => new UserRepository(connectionString));
 
 
 var app = builder.Build();

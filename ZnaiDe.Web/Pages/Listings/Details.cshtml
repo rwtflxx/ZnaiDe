@@ -77,8 +77,8 @@
                     @if (hasMap)
                     {
                         <div id="listing-map" role="region" aria-label="Приблизне місце на карті"
-                             data-lat="@(item.Latitude.Value.ToString(CultureInfo.InvariantCulture))"
-                             data-lon="@(item.Longitude.Value.ToString(CultureInfo.InvariantCulture))"></div>
+                             data-lat="@(item.Latitude.GetValueOrDefault().ToString(CultureInfo.InvariantCulture))"
+                             data-lon="@(item.Longitude.GetValueOrDefault().ToString(CultureInfo.InvariantCulture))"></div>
                         <p class="text-muted small mt-2 mb-0">
                             Позначка приблизна, вказана автором. Це не місце зберігання речі.
                         </p>
