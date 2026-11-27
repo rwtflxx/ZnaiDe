@@ -3,7 +3,7 @@ using System.Data;
 
 namespace LostFound.Data;
 
-public class ListingRepository
+public partial class ListingRepository
 {
     private readonly string _connectionString;
 

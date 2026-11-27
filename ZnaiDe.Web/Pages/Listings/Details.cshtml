@@ -1,0 +1,132 @@
+@page "{id:int}"
+@model ZnaiDe.Web.Pages.Listings.DetailsModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Listing?.Title ?? "Оголошення";
+    var item = Model.Listing!;
+    var hasMap = item.Latitude.HasValue && item.Longitude.HasValue;
+}
+
+@section Styles {
+    @if (hasMap)
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    }
+    <style>
+        #listing-map { height: 330px; width: 100%; border-radius: 14px; }
+        .listing-photo { width: 100%; height: 240px; object-fit: cover; border-radius: 12px; }
+    </style>
+}
+
+<section class="container py-4">
+    <a asp-page="/Listings/Index" class="text-decoration-none">← Повернутися до каталогу</a>
+    <div class="mt-4 mb-3">
+        @if (item.Type == "Found")
+        {
+            <span class="badge bg-success mb-2">Знайдено</span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark mb-2">Загублено</span>
+        }
+        <h1 class="fw-bold">@item.Title</h1>
+        <p class="text-muted">@item.CategoryName · @item.District · @item.EventDate.ToString("dd.MM.yyyy")</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Фотографії</h2>
+                    @if (item.Photos.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Автор поки що не додав фотографій.</p>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+                            @foreach (var photo in item.Photos)
+                            {
+                                <div class="col-sm-6">
+                                    <img class="listing-photo"
+                                         src="@(Url.Page("/Listings/Details", "Photo", new { id = item.ListingId, photoId = photo.PhotoId }))"
+                                         alt="Фото: @photo.OriginalFileName" loading="lazy" />
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Опис речі</h2>
+                    <p style="white-space: pre-wrap">@item.Description</p>
+                    @if (!string.IsNullOrWhiteSpace(item.PlaceDetails))
+                    {
+                        <h3 class="h6">Уточнення місця</h3>
+                        <p class="mb-0">@item.PlaceDetails</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Місце втрати або знахідки</h2>
+                    <p>@item.LocationName, район @item.District</p>
+                    @if (hasMap)
+                    {
+                        <div id="listing-map" role="region" aria-label="Приблизне місце на карті"
+                             data-lat="@(item.Latitude.Value.ToString(CultureInfo.InvariantCulture))"
+                             data-lon="@(item.Longitude.Value.ToString(CultureInfo.InvariantCulture))"></div>
+                        <p class="text-muted small mt-2 mb-0">
+                            Позначка приблизна, вказана автором. Це не місце зберігання речі.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Автор ще не додав позначку на карті.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">Інформація про оголошення</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-5">Автор</dt><dd class="col-7">@item.AuthorName</dd>
+                        <dt class="col-5">Категорія</dt><dd class="col-7">@item.CategoryName</dd>
+                        <dt class="col-5">Дата</dt><dd class="col-7">@item.EventDate.ToString("dd.MM.yyyy")</dd>
+                    </dl>
+                    <div class="alert alert-light border mt-3 mb-0 small">
+                        Подати заявку «Це моя річ» / «Я знайшов» можна буде після реалізації входу в систему.
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    @if (hasMap)
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            (() => {
+                const element = document.getElementById('listing-map');
+                if (!element || typeof L === 'undefined') return;
+                const lat = Number(element.dataset.lat);
+                const lon = Number(element.dataset.lon);
+                if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+                const map = L.map(element).setView([lat, lon], 15);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(map);
+                L.marker([lat, lon]).addTo(map);
+            })();
+        </script>
+    }
+}

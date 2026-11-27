@@ -87,6 +87,10 @@
                             <p class="mb-1">Дата: @listing.EventDate.ToString("dd.MM.yyyy")</p>
                             <p class="text-muted small mt-3 mb-0">Автор: @listing.AuthorName</p>
                         </div>
+                        <div class="card-footer bg-white border-0">
+                            <a asp-page="/Listings/Details" asp-route-id="@listing.ListingId"
+                               class="btn btn-outline-primary btn-sm">Детальніше</a>
+                        </div>
                     </article>
                 </div>
             }
