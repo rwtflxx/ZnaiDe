@@ -1,4 +1,3 @@
-﻿
 using Microsoft.Data.SqlClient;
 using System.Data;
 
@@ -14,7 +13,10 @@ public class ListingRepository
     }
 
     public async Task<List<ListingSummary>> GetActiveAsync(
-        string? type = null)
+        string? type = null,
+        string? search = null,
+        int? categoryId = null,
+        string? district = null)
     {
         var listings = new List<ListingSummary>();
 
@@ -37,24 +39,26 @@ public class ListingRepository
                 ON l.AuthorId = u.UserId
             WHERE l.Status = N'Active'
               AND (@Type IS NULL OR l.Type = @Type)
+              AND (@Search IS NULL OR l.Title LIKE N'%' + @Search + N'%')
+              AND (@CategoryId IS NULL OR l.CategoryId = @CategoryId)
+              AND (@District IS NULL OR loc.District = @District)
             ORDER BY l.CreatedAt DESC, l.ListingId DESC;
             """;
 
-        await using var connection =
-            new SqlConnection(_connectionString);
-
+        await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
 
-        await using var command =
-            new SqlCommand(sql, connection);
+        command.Parameters.Add("@Type", SqlDbType.NVarChar, 10).Value =
+            string.IsNullOrWhiteSpace(type) ? DBNull.Value : type;
+        command.Parameters.Add("@Search", SqlDbType.NVarChar, 150).Value =
+            string.IsNullOrWhiteSpace(search) ? DBNull.Value : search;
+        command.Parameters.Add("@CategoryId", SqlDbType.Int).Value =
+            categoryId.HasValue ? categoryId.Value : DBNull.Value;
+        command.Parameters.Add("@District", SqlDbType.NVarChar, 100).Value =
+            string.IsNullOrWhiteSpace(district) ? DBNull.Value : district;
 
-        command.Parameters.Add(
-            "@Type", SqlDbType.NVarChar, 10
-        ).Value = type is null ? DBNull.Value : type;
-
-        await using var reader =
-            await command.ExecuteReaderAsync();
-
+        await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())
         {
             listings.Add(new ListingSummary
@@ -71,5 +75,31 @@ public class ListingRepository
         }
 
         return listings;
+    }
+
+    public async Task<List<string>> GetDistrictsAsync()
+    {
+        var districts = new List<string>();
+
+        const string sql = """
+            SELECT DISTINCT loc.District
+            FROM dbo.Locations AS loc
+            INNER JOIN dbo.Listings AS l
+                ON l.LocationId = loc.LocationId
+            WHERE l.Status = N'Active'
+              AND loc.District IS NOT NULL
+              AND LEN(LTRIM(RTRIM(loc.District))) > 0
+            ORDER BY loc.District;
+            """;
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+            districts.Add(reader.GetString(0));
+
+        return districts;
     }
 }

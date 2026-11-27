@@ -1,96 +1,95 @@
-﻿@page
+@page
 @model ZnaiDe.Web.Pages.Listings.IndexModel
-
 @{
     ViewData["Title"] = "Каталог оголошень";
 }
 
-<div class="container mt-5">
-
-    <h1 class="fw-bold mb-2">Оголошення</h1>
-
-    <p class="text-muted mb-4">
-        Переглядайте загублені та знайдені речі
-        в Тернополі.
-    </p>
-
-    <div class="d-flex gap-2 mb-4">
-        <a asp-page="/Listings/Index"
-           class="btn btn-outline-primary">
-            Усі
-        </a>
-
-        <a asp-page="/Listings/Index"
-           asp-route-type="Lost"
-           class="btn btn-outline-primary">
-            Загублено
-        </a>
-
-        <a asp-page="/Listings/Index"
-           asp-route-type="Found"
-           class="btn btn-outline-primary">
-            Знайдено
-        </a>
+<section class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Оголошення</h1>
+        <p class="text-muted">Шукайте загублені та знайдені речі в Тернополі.</p>
     </div>
+
+    <form method="get" asp-page="/Listings/Index" class="row g-3 p-3 border rounded-3 bg-light mb-4">
+        <div class="col-12 col-lg-4">
+            <label class="form-label" for="search">Назва речі</label>
+            <input id="search" name="search" type="search" maxlength="150"
+                   value="@Model.Search" class="form-control"
+                   placeholder="Наприклад, ключі або гаманець" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="type">Тип</label>
+            <select id="type" name="type" class="form-select">
+                <option value="">Усі</option>
+                <option value="Lost" selected="@(Model.SelectedType == "Lost")">Загублено</option>
+                <option value="Found" selected="@(Model.SelectedType == "Found")">Знайдено</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-3">
+            <label class="form-label" for="categoryId">Категорія</label>
+            <select id="categoryId" name="categoryId" class="form-select">
+                <option value="">Усі категорії</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.CategoryId"
+                            selected="@(Model.SelectedCategoryId == category.CategoryId)">
+                        @category.Name
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-lg-3">
+            <label class="form-label" for="district">Район</label>
+            <select id="district" name="district" class="form-select">
+                <option value="">Усі райони</option>
+                @foreach (var district in Model.Districts)
+                {
+                    <option value="@district" selected="@(Model.SelectedDistrict == district)">
+                        @district
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Знайти</button>
+            <a asp-page="/Listings/Index" class="btn btn-outline-secondary">Скинути фільтри</a>
+        </div>
+    </form>
+
+    <p class="text-muted">Знайдено оголошень: <strong>@Model.Listings.Count</strong></p>
 
     @if (Model.Listings.Count == 0)
     {
-        <div class="alert alert-info">
-            Оголошень за обраними умовами не знайдено.
+        <div class="alert alert-info" role="status">
+            За цими умовами оголошень не знайдено. Спробуйте змінити фільтри.
         </div>
     }
     else
     {
         <div class="row g-3">
-
             @foreach (var listing in Model.Listings)
             {
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm">
+                    <article class="card h-100 shadow-sm">
                         <div class="card-body">
-
                             @if (listing.Type == "Found")
                             {
-                                <span class="badge bg-success mb-2">
-                                    Знайдено
-                                </span>
+                                <span class="badge bg-success mb-2">Знайдено</span>
                             }
                             else
                             {
-                                <span class="badge bg-warning text-dark mb-2">
-                                    Загублено
-                                </span>
+                                <span class="badge bg-warning text-dark mb-2">Загублено</span>
                             }
-
-                            <h5 class="card-title">
-                                @listing.Title
-                            </h5>
-
-                            <p class="mb-1">
-                                Категорія: @listing.CategoryName
-                            </p>
-
-                            <p class="mb-1">
-                                Район: @listing.District
-                            </p>
-
-                            <p class="mb-1">
-                                Місце: @listing.LocationName
-                            </p>
-
-                            <p class="mb-1">
-                                Дата: @listing.EventDate.ToString("dd.MM.yyyy")
-                            </p>
-
-                            <p class="text-muted small mt-3 mb-0">
-                                Автор: @listing.AuthorName
-                            </p>
-
+                            <h2 class="h5 card-title">@listing.Title</h2>
+                            <p class="mb-1">Категорія: @listing.CategoryName</p>
+                            <p class="mb-1">Район: @listing.District</p>
+                            <p class="mb-1">Місце: @listing.LocationName</p>
+                            <p class="mb-1">Дата: @listing.EventDate.ToString("dd.MM.yyyy")</p>
+                            <p class="text-muted small mt-3 mb-0">Автор: @listing.AuthorName</p>
                         </div>
-                    </div>
+                    </article>
                 </div>
             }
-
         </div>
     }
-</div>
+</section>
