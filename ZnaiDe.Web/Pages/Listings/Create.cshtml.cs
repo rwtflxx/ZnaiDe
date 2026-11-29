@@ -1,5 +1,6 @@
 
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -71,6 +72,11 @@ public class CreateModel : PageModel
 
         [StringLength(250)]
         public string? PlaceDetails { get; set; }
+
+        // Значення передає Leaflet у форматі з крапкою: 49.553600.
+        // Розбираємо вручну з InvariantCulture, незалежно від мови Windows.
+        public string? Latitude { get; set; }
+        public string? Longitude { get; set; }
     }
 
     private async Task LoadOptionsAsync()
@@ -100,6 +106,33 @@ public class CreateModel : PageModel
             return Page();
         }
 
+        decimal? latitude = null;
+        decimal? longitude = null;
+        if (!string.IsNullOrWhiteSpace(Input.Latitude) ||
+            !string.IsNullOrWhiteSpace(Input.Longitude))
+        {
+            const NumberStyles coordinateStyle =
+                NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+
+            bool validLatitude = decimal.TryParse(
+                Input.Latitude, coordinateStyle, CultureInfo.InvariantCulture,
+                out decimal lat);
+            bool validLongitude = decimal.TryParse(
+                Input.Longitude, coordinateStyle, CultureInfo.InvariantCulture,
+                out decimal lon);
+
+            if (!validLatitude || !validLongitude ||
+                lat is < -90m or > 90m || lon is < -180m or > 180m)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "Позначка на карті некоректна. Виберіть точку ще раз.");
+                return Page();
+            }
+
+            latitude = lat;
+            longitude = lon;
+        }
+
         if (!int.TryParse(
             User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
             out int authorId))
@@ -116,7 +149,9 @@ public class CreateModel : PageModel
             CategoryId = Input.CategoryId,
             LocationId = Input.LocationId,
             EventDate = Input.EventDate,
-            PlaceDetails = Input.PlaceDetails?.Trim()
+            PlaceDetails = Input.PlaceDetails?.Trim(),
+            Latitude = latitude,
+            Longitude = longitude
         };
 
         if (Photo is not null)

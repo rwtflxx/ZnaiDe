@@ -130,8 +130,28 @@
                         <span asp-validation-for="Photo" class="text-danger"></span>
                         <div class="form-text">Одне фото JPG, PNG або WEBP, максимум 5 МБ.</div>
                     </div>
-                    <div class="alert alert-info">
-                        Позначку на карті додамо наступним етапом.
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Приблизне місце втрати або знахідки (необов'язково)
+                        </label>
+                        <p class="form-text mb-2">
+                            Натисніть на карту, щоб поставити позначку.
+                            Не вказуйте точну домашню адресу чи інше приватне місце.
+                        </p>
+                        <div id="listing-location-map" class="border rounded"
+                             style="height: 340px;" aria-label="Карта Тернополя"></div>
+                        <input type="hidden" asp-for="Input.Latitude" />
+                        <input type="hidden" asp-for="Input.Longitude" />
+                        <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+                            <button id="clear-location-pin" type="button"
+                                    class="btn btn-outline-secondary btn-sm">
+                                Прибрати позначку
+                            </button>
+                            <span id="selected-location-text" class="text-muted small"
+                                  aria-live="polite">Позначку не вибрано.</span>
+                        </div>
+                        <span asp-validation-for="Input.Latitude" class="text-danger"></span>
+                        <span asp-validation-for="Input.Longitude" class="text-danger"></span>
                     </div>
 
                     <button type="submit"
@@ -151,3 +171,70 @@
 
     </div>
 </div>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (() => {
+            const latitudeInput = document.getElementById('Input_Latitude');
+            const longitudeInput = document.getElementById('Input_Longitude');
+            const description = document.getElementById('selected-location-text');
+            const clearButton = document.getElementById('clear-location-pin');
+            const mapContainer = document.getElementById('listing-location-map');
+
+            if (typeof L === 'undefined') {
+                description.textContent = 'Карта недоступна. Перевірте інтернет-з’єднання.';
+                return;
+            }
+
+            // Лише початковий центр карти. У БД записуємо координати,
+            // тільки якщо користувач сам натисне на карту.
+            const map = L.map(mapContainer).setView([49.5535, 25.5948], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            let pin = null;
+            function showPin(lat, lon) {
+                const location = [lat, lon];
+                if (pin) pin.setLatLng(location);
+                else pin = L.marker(location).addTo(map);
+                description.textContent = 'Позначку вибрано (приблизне місце).';
+            }
+
+            // Відновлюємо позначку після помилки в інших полях форми.
+            const previousLat = Number.parseFloat(latitudeInput.value);
+            const previousLon = Number.parseFloat(longitudeInput.value);
+            if (latitudeInput.value && longitudeInput.value &&
+                Number.isFinite(previousLat) && Number.isFinite(previousLon) &&
+                Math.abs(previousLat) <= 90 && Math.abs(previousLon) <= 180) {
+                showPin(previousLat, previousLon);
+                map.setView([previousLat, previousLon], 15);
+            }
+
+            map.on('click', event => {
+                const lat = event.latlng.lat.toFixed(6);
+                const lon = event.latlng.lng.toFixed(6);
+                latitudeInput.value = lat;
+                longitudeInput.value = lon;
+                showPin(Number(lat), Number(lon));
+            });
+
+            clearButton.addEventListener('click', () => {
+                latitudeInput.value = '';
+                longitudeInput.value = '';
+                if (pin) {
+                    map.removeLayer(pin);
+                    pin = null;
+                }
+                description.textContent = 'Позначку не вибрано.';
+            });
+        })();
+    </script>
+}
