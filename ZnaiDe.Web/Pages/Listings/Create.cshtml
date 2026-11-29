@@ -1,0 +1,147 @@
+
+@page
+@model ZnaiDe.Web.Pages.Listings.CreateModel
+
+@{
+    ViewData["Title"] = "Додати оголошення";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <h1 class="mb-2">Додати оголошення</h1>
+        <p class="text-muted mb-4">
+            Допоможіть загубленій речі знайти свого власника!
+        </p>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <form method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Тип оголошення</label>
+
+                        <select asp-for="Input.Type"
+                                class="form-select">
+                            <option value="Found">Знайдено</option>
+                            <option value="Lost">Загублено</option>
+                        </select>
+
+                        <span asp-validation-for="Input.Type"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Назва речі</label>
+
+                        <input asp-for="Input.Title"
+                               class="form-control"
+                               placeholder="Наприклад, чорний рюкзак" />
+
+                        <span asp-validation-for="Input.Title"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Опис</label>
+
+                        <textarea asp-for="Input.Description"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Опишіть річ та обставини"></textarea>
+
+                        <span asp-validation-for="Input.Description"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Категорія</label>
+
+                            <select asp-for="Input.CategoryId"
+                                    class="form-select">
+                                <option value="0">Оберіть категорію</option>
+
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.CategoryId">
+                                        @category.Name
+                                    </option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="Input.CategoryId"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Район або місце</label>
+
+                            <select asp-for="Input.LocationId"
+                                    class="form-select">
+                                <option value="0">Оберіть місце</option>
+
+                                @foreach (var location in Model.Locations)
+                                {
+                                    <option value="@location.LocationId">
+                                        @location.District — @location.Name
+                                    </option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="Input.LocationId"
+                                  class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Дата події</label>
+
+                        <input asp-for="Input.EventDate"
+                               type="date"
+                               class="form-control"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+
+                        <span asp-validation-for="Input.EventDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">
+                            Уточнення місця (необов'язково)
+                        </label>
+
+                        <input asp-for="Input.PlaceDetails"
+                               class="form-control"
+                               placeholder="Наприклад, біля входу в парк" />
+
+                        <span asp-validation-for="Input.PlaceDetails"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="alert alert-info">
+                        Фотографії та вибір місця на карті
+                        додамо наступним кроком.
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Опублікувати оголошення
+                    </button>
+
+                    <a asp-page="/Listings/Index"
+                       class="btn btn-outline-secondary">
+                        Скасувати
+                    </a>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>

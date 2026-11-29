@@ -77,6 +77,16 @@
                             </a>
                         </li>
 
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <li class="nav-item ms-lg-2">
+        <a class="btn btn-primary btn-sm mt-1"
+           asp-page="/Listings/Create">
+            + Додати оголошення
+        </a>
+    </li>
+}
                         @* Меню користувача *@
 
                         @if (User.Identity?.IsAuthenticated == true)

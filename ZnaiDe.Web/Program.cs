@@ -40,6 +40,12 @@ builder.Services.AddScoped<ListingRepository>(
 builder.Services.AddScoped<UserRepository>(
     _ => new UserRepository(connectionString));
 
+builder.Services.AddScoped<LocationRepository>(
+    _ => new LocationRepository(connectionString));
+
+builder.Services.AddScoped<ListingCreateRepository>(
+    _ => new ListingCreateRepository(connectionString));
+
 
 builder.Services.AddScoped<AccountDashboardRepository>(
     _ => new AccountDashboardRepository(connectionString));
