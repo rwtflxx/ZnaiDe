@@ -4,7 +4,7 @@ using System.Data;
 
 namespace LostFound.Data;
 
-public class ListingCreateRepository
+public partial class ListingCreateRepository
 {
     private readonly string _connectionString;
 

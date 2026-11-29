@@ -1,6 +1,8 @@
 
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using LostFound.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,15 +17,18 @@ public class CreateModel : PageModel
     private readonly CategoryRepository _categories;
     private readonly LocationRepository _locations;
     private readonly ListingCreateRepository _listings;
+    private readonly IWebHostEnvironment _environment;
 
     public CreateModel(
         CategoryRepository categories,
         LocationRepository locations,
-        ListingCreateRepository listings)
+        ListingCreateRepository listings,
+        IWebHostEnvironment environment)
     {
         _categories = categories;
         _locations = locations;
         _listings = listings;
+        _environment = environment;
     }
 
     public List<Category> Categories { get; private set; } = new();
@@ -31,6 +36,9 @@ public class CreateModel : PageModel
 
     [BindProperty]
     public ListingInput Input { get; set; } = new();
+
+    [BindProperty]
+    public IFormFile? Photo { get; set; }
 
     public class ListingInput
     {
@@ -111,6 +119,9 @@ public class CreateModel : PageModel
             PlaceDetails = Input.PlaceDetails?.Trim()
         };
 
+        if (Photo is not null)
+            return await CreateWithPhotoAsync(newListing, Photo);
+
         try
         {
             int listingId = await _listings.CreateAsync(newListing);
@@ -133,5 +144,106 @@ public class CreateModel : PageModel
         }
 
         return Page();
+    }
+
+    // Зберігаємо файл поза wwwroot, щоб його міг віддати тільки перевірений Photo handler.
+    private async Task<IActionResult> CreateWithPhotoAsync(NewListing item, IFormFile photo)
+    {
+        const long maxBytes = 5 * 1024 * 1024;
+        if (photo.Length < 1 || photo.Length > maxBytes)
+        {
+            ModelState.AddModelError(nameof(Photo), "Фото має бути від 1 байта до 5 МБ.");
+            return Page();
+        }
+
+        string ext = Path.GetExtension(photo.FileName).ToLowerInvariant();
+        string? mime = ext switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => null
+        };
+        if (mime is null)
+        {
+            ModelState.AddModelError(nameof(Photo), "Дозволені лише JPG, PNG та WEBP.");
+            return Page();
+        }
+
+        string name = $"{Guid.NewGuid():N}{ext}";
+        string folder = Path.Combine(_environment.ContentRootPath,
+            "App_Data", "uploads", "listings");
+        string path = Path.Combine(folder, name);
+        bool completed = false;
+
+        try
+        {
+            Directory.CreateDirectory(folder);
+            await using (var stream = new FileStream(path, FileMode.CreateNew,
+                FileAccess.Write, FileShare.None))
+            {
+                await photo.CopyToAsync(stream);
+            }
+
+            // Не довіряємо лише розширенню чи ContentType, перевіряємо сигнатуру файлу.
+            if (!MatchesImageSignature(path, mime))
+            {
+                ModelState.AddModelError(nameof(Photo),
+                    "Вміст файлу не відповідає формату зображення.");
+                return Page();
+            }
+
+            string originalName = Path.GetFileName(photo.FileName);
+            if (originalName.Length > 255)
+                originalName = originalName[..255];
+
+            int id = await _listings.CreateWithPhotoAsync(
+                item, $"listings/{name}", originalName, mime, photo.Length);
+            completed = true;
+            return RedirectToPage("/Listings/Details", new { id });
+        }
+        catch (SqlException)
+        {
+            ModelState.AddModelError(string.Empty,
+                "Не вдалося зберегти оголошення з фотографією в базі даних.");
+            return Page();
+        }
+        catch (IOException)
+        {
+            ModelState.AddModelError(nameof(Photo), "Не вдалося зберегти фотографію.");
+            return Page();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ModelState.AddModelError(nameof(Photo), "Немає доступу для збереження фото.");
+            return Page();
+        }
+        finally
+        {
+            // Якщо SQL-транзакція не завершилась, прибираємо з диска файл-сироту.
+            if (!completed && System.IO.File.Exists(path))
+            {
+                try { System.IO.File.Delete(path); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+        }
+    }
+
+    private static bool MatchesImageSignature(string path, string mime)
+    {
+        Span<byte> header = stackalloc byte[12];
+        using var file = System.IO.File.OpenRead(path);
+        if (file.Read(header) < header.Length) return false;
+
+        return mime switch
+        {
+            "image/jpeg" => header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            "image/png" => header[..8].SequenceEqual(new byte[]
+                { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+            "image/webp" => header[..4].SequenceEqual("RIFF"u8) &&
+                            header[8..12].SequenceEqual("WEBP"u8),
+            _ => false
+        };
     }
 }

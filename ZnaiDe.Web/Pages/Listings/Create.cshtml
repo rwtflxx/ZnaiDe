@@ -17,7 +17,7 @@
         <div class="card shadow-sm">
             <div class="card-body p-4">
 
-                <form method="post">
+                <form method="post" enctype="multipart/form-data">
 
                     <div asp-validation-summary="ModelOnly"
                          class="text-danger mb-3"></div>
@@ -123,9 +123,15 @@
                               class="text-danger"></span>
                     </div>
 
+                    <div class="mb-3">
+                        <label asp-for="Photo" class="form-label">Фотографія (необов'язково)</label>
+                        <input asp-for="Photo" type="file" class="form-control"
+                               accept="image/jpeg,image/png,image/webp" />
+                        <span asp-validation-for="Photo" class="text-danger"></span>
+                        <div class="form-text">Одне фото JPG, PNG або WEBP, максимум 5 МБ.</div>
+                    </div>
                     <div class="alert alert-info">
-                        Фотографії та вибір місця на карті
-                        додамо наступним кроком.
+                        Позначку на карті додамо наступним етапом.
                     </div>
 
                     <button type="submit"
