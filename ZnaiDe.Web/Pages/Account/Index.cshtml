@@ -54,7 +54,10 @@
 
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5 mb-3">Мої оголошення</h2>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <h2 class="h5 mb-0">Мої оголошення</h2>
+                            <a asp-page="/Applications/Index" class="btn btn-outline-primary btn-sm">Мої заявки</a>
+                        </div>
 
                         @if (dashboard.Listings.Count == 0)
                         {

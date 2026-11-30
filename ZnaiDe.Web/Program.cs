@@ -53,6 +53,9 @@ builder.Services.AddScoped<AccountDashboardRepository>(
 builder.Services.AddScoped<ListingManageRepository>(
     _ => new ListingManageRepository(connectionString));
 
+builder.Services.AddScoped<ApplicationRepository>(
+    _ => new ApplicationRepository(connectionString));
+
 var app = builder.Build();
 
 // Налаштування обробки HTTP-запитів

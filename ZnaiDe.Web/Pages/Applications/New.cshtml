@@ -1,0 +1,33 @@
+@page
+@model ZnaiDe.Web.Pages.Applications.NewModel
+@{
+    ViewData["Title"] = "Подати заявку";
+}
+
+@if (Model.Listing is { } item)
+{
+    <div class="row justify-content-center py-3">
+        <div class="col-lg-7">
+            <a asp-page="/Listings/Details" asp-route-id="@item.ListingId">← До оголошення</a>
+            <div class="card shadow-sm mt-3">
+                <div class="card-body p-4">
+                    <h1 class="h3">@(item.Type == "Found" ? "Це моя річ" : "Я знайшов(-ла) річ")</h1>
+                    <p class="text-muted">Оголошення: <strong>@item.Title</strong></p>
+                    <p class="small">Розкажіть автору про річ, але не публікуйте тут паролі, номери документів або інші зайві особисті дані.</p>
+
+                    <form method="post" asp-page="/Applications/New" asp-route-id="@item.ListingId">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <div class="mb-3">
+                            <label asp-for="InitialText" class="form-label">Повідомлення автору</label>
+                            <textarea asp-for="InitialText" class="form-control" rows="5"
+                                      maxlength="1000" placeholder="Опишіть, чому ви вважаєте, що це ваша річ, або де саме знайшли предмет."></textarea>
+                            <span asp-validation-for="InitialText" class="text-danger"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Надіслати заявку</button>
+                    </form>
+                    <p class="text-muted small mt-3 mb-0">Чат із фотографіями відкриємо після прийняття заявки автором. Прийняття заявки ще не означає повернення речі.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}

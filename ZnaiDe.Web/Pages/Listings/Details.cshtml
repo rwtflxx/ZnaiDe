@@ -101,7 +101,18 @@
                         <dt class="col-5">Дата</dt><dd class="col-7">@item.EventDate.ToString("dd.MM.yyyy")</dd>
                     </dl>
                     <div class="alert alert-light border mt-3 mb-0 small">
-                        Подати заявку «Це моя річ» / «Я знайшов» можна буде після реалізації входу в систему.
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-page="/Applications/New" asp-route-id="@item.ListingId"
+                               class="btn btn-primary btn-sm">
+                                @(item.Type == "Found" ? "Це моя річ" : "Я знайшов(-ла) цю річ")
+                            </a>
+                            <span class="d-block text-muted mt-2">Власник оголошення не може подати заявку сам собі.</span>
+                        }
+                        else
+                        {
+                            <p><a asp-page="/Account/Login">Увійдіть</a>, щоб подати заявку на цю річ.</p>
+                        }
                     </div>
                 </div>
             </div>

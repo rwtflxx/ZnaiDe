@@ -1,0 +1,90 @@
+@page
+@using LostFound.Data
+@model ZnaiDe.Web.Pages.Applications.IndexModel
+@{
+    ViewData["Title"] = "Мої заявки";
+}
+
+<section class="py-3">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+        <h1 class="h2 fw-bold mb-0">Мої заявки</h1>
+        <a asp-page="/Account/Index" class="btn btn-outline-secondary btn-sm">Мій кабінет</a>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="alert">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <h2 class="h4 mt-4">Заявки на мої оголошення (@Model.Inbox.Incoming.Count)</h2>
+    @if (Model.Inbox.Incoming.Count == 0)
+    {
+        <p class="text-muted">Поки ніхто не подав заявку на ваші оголошення.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var request in Model.Inbox.Incoming)
+            {
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                <h3 class="h5 mb-1">@request.ListingTitle</h3>
+                                <span class="badge @(request.Status == "Accepted" ? "bg-success" : request.Status == "Pending" ? "bg-warning text-dark" : "bg-secondary")">
+                                    @ApplicationRules.StatusLabel(request.Status)
+                                </span>
+                            </div>
+                            <div class="small text-muted mb-2">Від: @request.OtherUserName · @request.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                            <p class="mb-3" style="white-space: pre-wrap;">@request.InitialText</p>
+                            @if (request.CanDecide)
+                            {
+                                <form method="post" asp-page-handler="Decide" asp-route-id="@request.ApplicationId" class="d-flex gap-2">
+                                    <button type="submit" name="decision" value="Accepted" class="btn btn-success btn-sm">Прийняти</button>
+                                    <button type="submit" name="decision" value="Rejected" class="btn btn-outline-danger btn-sm">Відхилити</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <h2 class="h4 mt-5">Надіслані мною заявки (@Model.Inbox.Outgoing.Count)</h2>
+    @if (Model.Inbox.Outgoing.Count == 0)
+    {
+        <p class="text-muted">Ви ще не подавали заявок. <a asp-page="/Listings/Index">Переглянути каталог</a></p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var request in Model.Inbox.Outgoing)
+            {
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                <h3 class="h5 mb-1">@request.ListingTitle</h3>
+                                <span class="badge @(request.Status == "Accepted" ? "bg-success" : request.Status == "Pending" ? "bg-warning text-dark" : "bg-secondary")">
+                                    @ApplicationRules.StatusLabel(request.Status)
+                                </span>
+                            </div>
+                            <div class="small text-muted mb-2">Автор: @request.OtherUserName · @request.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                            <p class="mb-2" style="white-space: pre-wrap;">@request.InitialText</p>
+                            @if (request.ListingStatus == "Active")
+                            {
+                                <a asp-page="/Listings/Details" asp-route-id="@request.ListingId" class="small">До оголошення</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    <p class="text-muted small mt-4">Після прийняття заявки з'явиться приватний чат. Підтвердження фактичного повернення буде окремим кроком.</p>
+</section>
