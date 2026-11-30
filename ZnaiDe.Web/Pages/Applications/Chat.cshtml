@@ -24,6 +24,59 @@
         <div class="mt-2 text-muted">Не передавайте паролі, дані банківських карток чи документів. Прийняття заявки не означає, що річ уже повернули.</div>
     </div>
 
+    @if (TempData["ReturnSuccess"] is string returnSuccess)
+    {
+        <div class="alert alert-success" role="alert">@returnSuccess</div>
+    }
+    @if (TempData["ReturnError"] is string returnError)
+    {
+        <div class="alert alert-danger" role="alert">@returnError</div>
+    }
+
+    @if (Model.ReturnState is { } progress)
+    {
+        <div class="card shadow-sm mb-3 border-primary">
+            <div class="card-body">
+                <h2 class="h5">Повернення речі</h2>
+                @if (progress.Status == "Confirmed")
+                {
+                    <p class="alert alert-success mb-0">Річ повернено. Обидві сторони підтвердили передачу; оголошення закрите.</p>
+                }
+                else if (progress.Status == "Cancelled")
+                {
+                    <p class="alert alert-secondary mb-0">Запит повернення скасовано, оскільки це оголошення вже завершено.</p>
+                }
+                else if (progress.CanInitiate)
+                {
+                    <p class="text-muted small">Натискайте тільки після фактичної зустрічі та передачі речі. Це запустить запит на підтвердження другою стороною.</p>
+                    <form method="post" asp-page-handler="InitiateReturn" asp-route-id="@chat.ApplicationId">
+                        <button class="btn btn-outline-primary" type="submit">
+                            @(progress.ListingType == "Found" ? "Я передав(-ла) річ" : "Я отримав(-ла) річ")
+                        </button>
+                    </form>
+                }
+                else if (progress.CanConfirm)
+                {
+                    <p class="text-muted small">Автор повідомив, що річ передано. Підтвердьте лише якщо це справді відбулося.</p>
+                    <form method="post" asp-page-handler="ConfirmReturn" asp-route-id="@chat.ApplicationId">
+                        <input type="hidden" name="returnId" value="@progress.ReturnId" />
+                        <button class="btn btn-success" type="submit">
+                            @(progress.ListingType == "Found" ? "Підтверджую, що отримав(-ла) річ" : "Підтверджую, що передав(-ла) річ")
+                        </button>
+                    </form>
+                }
+                else if (progress.Status == "Pending")
+                {
+                    <p class="text-muted mb-0">Очікується підтвердження другої сторони. Після підтвердження оголошення закриється автоматично.</p>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Після фактичної передачі автор оголошення може почати підтвердження повернення.</p>
+                }
+            </div>
+        </div>
+    }
+
     <div class="card shadow-sm mb-3">
         <div class="card-body" style="max-height: 550px; overflow-y: auto;">
             @if (chat.Messages.Count == 0)

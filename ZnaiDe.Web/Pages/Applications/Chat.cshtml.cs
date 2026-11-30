@@ -12,15 +12,18 @@ namespace ZnaiDe.Web.Pages.Applications;
 public sealed class ChatModel : PageModel
 {
     private readonly ChatRepository _chats;
+    private readonly ReturnRepository _returns;
     private readonly IWebHostEnvironment _environment;
 
-    public ChatModel(ChatRepository chats, IWebHostEnvironment environment)
+    public ChatModel(ChatRepository chats, ReturnRepository returns, IWebHostEnvironment environment)
     {
         _chats = chats;
+        _returns = returns;
         _environment = environment;
     }
 
     public ChatConversation? Conversation { get; private set; }
+    public ReturnProgress? ReturnState { get; private set; }
 
     [BindProperty]
     [StringLength(ChatRules.MaxMessageLength, ErrorMessage = "Повідомлення задовге (максимум 2000 символів).")]
@@ -33,7 +36,9 @@ public sealed class ChatModel : PageModel
     {
         if (!TryGetCurrentUserId(out int userId)) return Challenge();
         Conversation = await _chats.GetForUserAsync(id, userId);
-        return Conversation is null ? NotFound() : Page();
+        if (Conversation is null) return NotFound();
+        ReturnState = await _returns.GetForUserAsync(id, userId);
+        return Page();
     }
 
     public async Task<IActionResult> OnPostSendAsync(int id)
@@ -41,6 +46,7 @@ public sealed class ChatModel : PageModel
         if (!TryGetCurrentUserId(out int userId)) return Challenge();
         Conversation = await _chats.GetForUserAsync(id, userId);
         if (Conversation is null) return NotFound();
+        ReturnState = await _returns.GetForUserAsync(id, userId);
         if (!Conversation.CanSend) return BadRequest("Ця заявка більше не приймає повідомлень.");
 
         if (!ChatRules.IsValidMessage(Body, Photo is not null))
@@ -119,6 +125,52 @@ public sealed class ChatModel : PageModel
             }
         }
         return Page();
+    }
+
+    public async Task<IActionResult> OnPostInitiateReturnAsync(int id)
+    {
+        if (!TryGetCurrentUserId(out int userId)) return Challenge();
+        // Повторна перевірка права доступу у Stored Procedure.
+        try
+        {
+            await _returns.InitiateAsync(id, userId);
+            TempData["ReturnSuccess"] = "Запит на підтвердження передачі надіслано. Очікуємо відповідь іншої сторони.";
+        }
+        catch (SqlException ex) when (ex.Number is 51030 or 51031 or 51032 or 51033)
+        {
+            TempData["ReturnError"] = "Не вдалося розпочати повернення. Перевірте статус заявки або свої права.";
+        }
+        catch (InvalidOperationException)
+        {
+            TempData["ReturnError"] = "Ваш обліковий запис недоступний.";
+        }
+        catch (SqlException)
+        {
+            TempData["ReturnError"] = "Помилка SQL Server під час створення повернення.";
+        }
+        return RedirectToPage("/Applications/Chat", new { id });
+    }
+
+    public async Task<IActionResult> OnPostConfirmReturnAsync(int id, int returnId)
+    {
+        if (!TryGetCurrentUserId(out int userId)) return Challenge();
+        // Не покладаємося на приховані поля: перевіряємо належність повернення заявці.
+        var progress = await _returns.GetForUserAsync(id, userId);
+        if (progress is null || progress.ReturnId != returnId) return NotFound();
+        try
+        {
+            await _returns.ConfirmAsync(returnId, userId);
+            TempData["ReturnSuccess"] = "Повернення підтверджено. Оголошення закрито автоматично.";
+        }
+        catch (SqlException ex) when (ex.Number is 51040 or 51041 or 51042)
+        {
+            TempData["ReturnError"] = "Неможливо підтвердити повернення. Перевірте стан заявки та свої права.";
+        }
+        catch (SqlException)
+        {
+            TempData["ReturnError"] = "Помилка SQL Server під час підтвердження повернення.";
+        }
+        return RedirectToPage("/Applications/Chat", new { id });
     }
 
     public async Task<IActionResult> OnGetPhotoAsync(int id, int attachmentId)
