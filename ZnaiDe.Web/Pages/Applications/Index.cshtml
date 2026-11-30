@@ -48,6 +48,11 @@
                                     <button type="submit" name="decision" value="Rejected" class="btn btn-outline-danger btn-sm">Відхилити</button>
                                 </form>
                             }
+                            @if (request.Status is "Accepted" or "Completed")
+                            {
+                                <a asp-page="/Applications/Chat" asp-route-id="@request.ApplicationId"
+                                   class="btn btn-outline-primary btn-sm mt-2">Відкрити чат</a>
+                            }
                         </div>
                     </div>
                 </div>
@@ -80,11 +85,18 @@
                             {
                                 <a asp-page="/Listings/Details" asp-route-id="@request.ListingId" class="small">До оголошення</a>
                             }
+                            @if (request.Status is "Accepted" or "Completed")
+                            {
+                                <div class="mt-2">
+                                    <a asp-page="/Applications/Chat" asp-route-id="@request.ApplicationId"
+                                       class="btn btn-outline-primary btn-sm">Відкрити чат</a>
+                                </div>
+                            }
                         </div>
                     </div>
                 </div>
             }
         </div>
     }
-    <p class="text-muted small mt-4">Після прийняття заявки з'явиться приватний чат. Підтвердження фактичного повернення буде окремим кроком.</p>
+    <p class="text-muted small mt-4">Чат доступний лише учасникам прийнятої заявки. Підтвердження фактичного повернення буде окремим кроком.</p>
 </section>

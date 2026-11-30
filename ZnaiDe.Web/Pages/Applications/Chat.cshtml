@@ -1,0 +1,97 @@
+@page
+@using System.Security.Claims
+@model ZnaiDe.Web.Pages.Applications.ChatModel
+@{
+    ViewData["Title"] = "Приватний чат";
+    var chat = Model.Conversation!;
+    int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int currentUserId);
+}
+
+<section class="py-3">
+    <a asp-page="/Applications/Index" class="text-decoration-none">← До моїх заявок</a>
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mt-3 mb-3">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Приватний чат</h1>
+            <p class="text-muted mb-0">@chat.ListingTitle · Співрозмовник: @chat.OtherUserName</p>
+        </div>
+        <span class="badge @(chat.CanSend ? "bg-success" : "bg-secondary")">
+            @(chat.CanSend ? "Чат активний" : "Лише перегляд")
+        </span>
+    </div>
+
+    <div class="alert alert-light border small">
+        <strong>Початкова заявка:</strong> @chat.InitialText
+        <div class="mt-2 text-muted">Не передавайте паролі, дані банківських карток чи документів. Прийняття заявки не означає, що річ уже повернули.</div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body" style="max-height: 550px; overflow-y: auto;">
+            @if (chat.Messages.Count == 0)
+            {
+                <p class="text-muted mb-0">Повідомлень поки немає. Напишіть перше!</p>
+            }
+            else
+            {
+                <p class="small text-muted">Показано останні 100 повідомлень.</p>
+                @foreach (var message in chat.Messages)
+                {
+                    bool mine = message.SenderId == currentUserId;
+                    <div class="d-flex @(mine ? "justify-content-end" : "justify-content-start") mb-3">
+                        <div class="p-3 rounded-3 border @(mine ? "bg-primary-subtle" : "bg-light")" style="max-width: 85%; min-width: 160px;">
+                            <div class="small text-muted mb-1">
+                                <strong>@(mine ? "Ви" : message.SenderName)</strong> · @message.SentAt.ToString("dd.MM.yyyy HH:mm") UTC
+                            </div>
+                            @if (!string.IsNullOrEmpty(message.Body))
+                            {
+                                <div style="white-space: pre-wrap; overflow-wrap: anywhere;">@message.Body</div>
+                            }
+                            @foreach (var attachment in message.Attachments)
+                            {
+                                <div class="mt-2">
+                                    <a asp-page="/Applications/Chat" asp-page-handler="Photo"
+                                       asp-route-id="@chat.ApplicationId" asp-route-attachmentId="@attachment.AttachmentId"
+                                       target="_blank" rel="noopener noreferrer" title="Відкрити фотографію">
+                                        <img class="img-fluid rounded border" style="max-height: 250px;"
+                                             alt="Фотографія з повідомлення" loading="lazy"
+                                             src="@Url.Page("/Applications/Chat", "Photo", new { id = chat.ApplicationId, attachmentId = attachment.AttachmentId })" />
+                                    </a>
+                                    <div class="small text-muted text-break">@attachment.OriginalFileName</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <a asp-page="/Applications/Chat" asp-route-id="@chat.ApplicationId" class="btn btn-outline-secondary btn-sm mb-3">Оновити повідомлення</a>
+
+    @if (chat.CanSend)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Написати повідомлення</h2>
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Send" asp-route-id="@chat.ApplicationId">
+                    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="Body" class="form-label">Текст (необов'язково, якщо є фото)</label>
+                        <textarea asp-for="Body" class="form-control" rows="3" maxlength="2000"
+                                  placeholder="Напишіть повідомлення співрозмовнику..."></textarea>
+                        <span asp-validation-for="Body" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Photo" class="form-label">Фото-доказ (необов'язково)</label>
+                        <input asp-for="Photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+                        <div class="form-text">JPG, PNG або WEBP, до 5 МБ. Фото доступне тільки учасникам цієї заявки.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Надіслати</button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">Ця заявка більше не приймає повідомлення. Історія спілкування доступна лише її учасникам.</div>
+    }
+</section>

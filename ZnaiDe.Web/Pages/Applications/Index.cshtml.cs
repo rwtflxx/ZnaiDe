@@ -38,7 +38,7 @@ public class IndexModel : PageModel
         {
             await _applications.DecideAsync(id, userId, decision);
             TempData["Success"] = decision == "Accepted"
-                ? "Заявку прийнято. Приватний чат додамо наступним етапом."
+                ? "Заявку прийнято. Тепер можна відкрити приватний чат."
                 : "Заявку відхилено.";
         }
         catch (SqlException ex) when (ex.Number is 51020 or 51021 or 51022)
