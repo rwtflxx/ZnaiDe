@@ -50,6 +50,9 @@ builder.Services.AddScoped<ListingCreateRepository>(
 builder.Services.AddScoped<AccountDashboardRepository>(
     _ => new AccountDashboardRepository(connectionString));
 
+builder.Services.AddScoped<ListingManageRepository>(
+    _ => new ListingManageRepository(connectionString));
+
 var app = builder.Build();
 
 // Налаштування обробки HTTP-запитів

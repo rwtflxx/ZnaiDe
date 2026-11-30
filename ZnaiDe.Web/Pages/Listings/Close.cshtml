@@ -1,0 +1,31 @@
+@page "{id:int}"
+@model ZnaiDe.Web.Pages.Listings.CloseModel
+@{
+    ViewData["Title"] = "Закрити оголошення";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mt-4"><div class="card-body p-4">
+            <h1 class="h3 mb-3">Закрити оголошення?</h1>
+            <p>Оголошення <strong>@Model.Listing?.Title</strong> зникне з активного каталогу,
+                але залишиться у вашому кабінеті зі статусом «Закрите».</p>
+
+            <div class="alert alert-warning">
+                Ручне закриття означає «Знято з публікації».
+                Воно <strong>не підтверджує повернення речі</strong>.
+                Повернення оформимо окремо, з підтвердженням обома сторонами.
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">@Model.ErrorMessage</div>
+            }
+
+            <form method="post" class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-danger">Так, закрити</button>
+                <a asp-page="/Account/Index" class="btn btn-outline-secondary">Скасувати</a>
+            </form>
+        </div></div>
+    </div>
+</div>

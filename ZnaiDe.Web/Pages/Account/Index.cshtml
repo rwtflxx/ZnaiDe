@@ -59,7 +59,7 @@
                         @if (dashboard.Listings.Count == 0)
                         {
                             <div class="alert alert-light border mb-0">
-                                Ви ще не створювали оголошень. Створення оголошень додамо наступним етапом.
+                                Ви ще не створювали оголошень. <a asp-page="/Listings/Create">Додайте перше оголошення</a>.
                             </div>
                         }
                         else
@@ -83,9 +83,20 @@
                                         </div>
                                         @if (item.Status == "Active")
                                         {
-                                            <a class="small" asp-page="/Listings/Details" asp-route-id="@item.ListingId">
-                                                Переглянути оголошення
-                                            </a>
+                                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                                <a class="btn btn-sm btn-outline-secondary"
+                                                   asp-page="/Listings/Details" asp-route-id="@item.ListingId">
+                                                    Переглянути
+                                                </a>
+                                                <a class="btn btn-sm btn-outline-primary"
+                                                   asp-page="/Listings/Edit" asp-route-id="@item.ListingId">
+                                                    Редагувати
+                                                </a>
+                                                <a class="btn btn-sm btn-outline-danger"
+                                                   asp-page="/Listings/Close" asp-route-id="@item.ListingId">
+                                                    Закрити
+                                                </a>
+                                            </div>
                                         }
                                     </div>
                                 }
@@ -97,8 +108,8 @@
         </div>
 
         <div class="alert alert-light border mt-4">
-            <strong>Наступні можливості:</strong> створення й редагування оголошень,
-            мої заявки та приватні повідомлення. Наразі ці дії ще не реалізовано.
+            <strong>Наступні можливості:</strong> заявки на речі, приватні повідомлення
+            та підтвердження повернень — їх додамо окремими етапами.
         </div>
     </section>
 }
