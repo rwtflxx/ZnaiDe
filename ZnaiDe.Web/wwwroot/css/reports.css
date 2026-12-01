@@ -1,0 +1,26 @@
+/* Графіки й друк звітів не потребують зовнішніх бібліотек JavaScript. */
+.report-bar-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .65rem; }
+.report-bar-label { flex: 0 0 105px; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.report-bar-track { display: flex; flex: 1; height: 18px; overflow: hidden; border-radius: 6px; background: #eef1f5; }
+.report-bar { display: inline-block; height: 100%; }
+.report-bar-lost { background: #eb8c4a; }
+.report-bar-found { background: #417ad6; }
+.report-bar-value { flex: 0 0 36px; text-align: right; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.report-legend-lost { color: #eb8c4a; }
+.report-legend-found { color: #417ad6; }
+.report-metric { padding: .9rem; border: 1px solid #dee2e6; border-radius: .6rem; height: 100%; }
+@media (max-width: 576px) {
+  .report-bar-label { flex-basis: 75px; }
+  .report-bar-row { gap: .4rem; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; font-size: 10pt; }
+  header, footer, .no-print { display: none !important; }
+  .report-page { padding: 0 !important; }
+  .report-card { break-inside: avoid; page-break-inside: avoid; }
+  .report-card .card-body { padding: .7rem; }
+  .card { box-shadow: none !important; border: 1px solid #aaa !important; }
+  .report-bar-track, .report-bar, .progress-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .table { font-size: 9pt; }
+}

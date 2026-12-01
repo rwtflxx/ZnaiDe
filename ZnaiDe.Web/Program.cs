@@ -65,6 +65,9 @@ builder.Services.AddScoped<ReturnRepository>(
 builder.Services.AddScoped<AdminRepository>(
     _ => new AdminRepository(connectionString));
 
+builder.Services.AddScoped<ReportsRepository>(
+    _ => new ReportsRepository(connectionString));
+
 var app = builder.Build();
 
 // Налаштування обробки HTTP-запитів
