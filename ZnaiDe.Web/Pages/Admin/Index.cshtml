@@ -1,0 +1,155 @@
+@page
+@using LostFound.Data
+@model ZnaiDe.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Адмінпанель";
+}
+
+<section class="py-3">
+    <h1 class="h2 fw-bold">Адмінпанель «ЗнайДе»</h1>
+    <p class="text-muted">Керування користувачами, категоріями та модерація оголошень.</p>
+
+    @if (TempData["AdminSuccess"] is string success)
+    {
+        <div class="alert alert-success" role="alert">@success</div>
+    }
+    @if (TempData["AdminError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-3"><div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted small">Користувачі</div><div class="fs-3 fw-bold">@Model.Dashboard.TotalUsers</div>
+        </div></div></div>
+        <div class="col-sm-3"><div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted small">Активні оголошення</div><div class="fs-3 fw-bold">@Model.Dashboard.ActiveListings</div>
+        </div></div></div>
+        <div class="col-sm-3"><div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted small">Приховані</div><div class="fs-3 fw-bold">@Model.Dashboard.HiddenListings</div>
+        </div></div></div>
+        <div class="col-sm-3"><div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted small">Заявки на розгляді</div><div class="fs-3 fw-bold">@Model.Dashboard.PendingApplications</div>
+        </div></div></div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Категорії</h2>
+            <form method="post" asp-page-handler="CreateCategory" class="d-flex gap-2 mb-3 flex-wrap">
+                <label class="visually-hidden" for="NewCategoryName">Назва нової категорії</label>
+                <input asp-for="NewCategoryName" class="form-control" style="max-width: 360px"
+                       maxlength="100" placeholder="Назва нової категорії" required />
+                <button class="btn btn-primary" type="submit">Додати категорію</button>
+            </form>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Категорія</th><th>Активних оголошень</th><th>Стан</th><th>Дія</th></tr></thead>
+                    <tbody>
+                    @foreach (var category in Model.Dashboard.Categories)
+                    {
+                        <tr>
+                            <td>@category.Name</td>
+                            <td>@category.ActiveListingCount</td>
+                            <td>@(category.IsActive ? "Активна" : "Вимкнена")</td>
+                            <td>
+                                @if (category.IsActive && category.ActiveListingCount > 0)
+                                {
+                                    <span class="text-muted small">Є активні оголошення</span>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="CategoryActive">
+                                        <input type="hidden" name="categoryId" value="@category.CategoryId" />
+                                        <input type="hidden" name="active" value="@(category.IsActive ? "false" : "true")" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            @(category.IsActive ? "Вимкнути" : "Увімкнути")
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Користувачі <span class="text-muted small">(останні 100)</span></h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Ім'я</th><th>Email</th><th>Роль</th><th>Стан</th><th>Дія</th></tr></thead>
+                    <tbody>
+                    @foreach (var member in Model.Dashboard.Users)
+                    {
+                        <tr>
+                            <td>@member.DisplayName</td>
+                            <td class="text-break">@member.Email</td>
+                            <td>@member.Role</td>
+                            <td>@(member.IsBlocked ? "Заблокований" : "Активний")</td>
+                            <td>
+                                @if (member.Role == "User")
+                                {
+                                    <form method="post" asp-page-handler="Block">
+                                        <input type="hidden" name="userId" value="@member.UserId" />
+                                        <input type="hidden" name="blocked" value="@(member.IsBlocked ? "false" : "true")" />
+                                        <button type="submit" class="btn btn-sm @(member.IsBlocked ? "btn-outline-success" : "btn-outline-danger")">
+                                            @(member.IsBlocked ? "Розблокувати" : "Заблокувати")
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Адміністратор</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Оголошення <span class="text-muted small">(останні 100)</span></h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Оголошення</th><th>Автор</th><th>Тип</th><th>Статус</th><th>Дія</th></tr></thead>
+                    <tbody>
+                    @foreach (var listing in Model.Dashboard.Listings)
+                    {
+                        <tr>
+                            <td>@listing.Title <span class="text-muted">#@listing.ListingId</span></td>
+                            <td>@listing.AuthorName</td>
+                            <td>@(listing.Type == "Found" ? "Знайдено" : "Загублено")</td>
+                            <td>@(listing.Status == "Active" ? "Активне" : listing.Status == "Hidden" ? "Приховане" : "Закрите")</td>
+                            <td>
+                                @if (listing.Status is "Active" or "Hidden")
+                                {
+                                    <form method="post" asp-page-handler="Moderate">
+                                        <input type="hidden" name="listingId" value="@listing.ListingId" />
+                                        <input type="hidden" name="hidden" value="@(listing.Status == "Active" ? "true" : "false")" />
+                                        <button type="submit" class="btn btn-sm @(listing.Status == "Active" ? "btn-outline-danger" : "btn-outline-success")">
+                                            @(listing.Status == "Active" ? "Приховати" : "Відновити")
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Завершене</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted small mb-0">Закриті оголошення не можна відновлювати через модерацію.</p>
+        </div>
+    </div>
+</section>

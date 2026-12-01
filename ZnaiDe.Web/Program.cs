@@ -62,6 +62,9 @@ builder.Services.AddScoped<ChatRepository>(
 builder.Services.AddScoped<ReturnRepository>(
     _ => new ReturnRepository(connectionString));
 
+builder.Services.AddScoped<AdminRepository>(
+    _ => new AdminRepository(connectionString));
+
 var app = builder.Build();
 
 // Налаштування обробки HTTP-запитів
