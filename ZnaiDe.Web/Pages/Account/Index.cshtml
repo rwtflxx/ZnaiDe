@@ -9,6 +9,10 @@
     <section class="py-3">
         <h1 class="h2 fw-bold mb-2">Мій кабінет</h1>
         <p class="text-muted mb-4">Ваш профіль та власні оголошення в «ЗнайДе».</p>
+        @if (TempData["EmailVerifiedNotice"] is string emailNotice)
+        {
+            <div class="alert alert-success" role="status">@emailNotice</div>
+        }
 
         <div class="row g-4">
             <div class="col-lg-4">

@@ -70,6 +70,12 @@ public class LoginModel : PageModel
             return Page();
         }
 
+        if (!user.EmailConfirmed)
+        {
+            ModelState.AddModelError(string.Empty, "Підтвердьте email шестизначним кодом перед входом.");
+            return Page();
+        }
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
@@ -88,6 +94,6 @@ public class LoginModel : PageModel
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal);
 
-        return RedirectToPage("/Index");
+        return RedirectToPage("/Account/Index");
     }
 }

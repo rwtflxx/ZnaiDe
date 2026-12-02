@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using LostFound.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using ZnaiDe.Web.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Підключаємо Razor Pages
@@ -18,6 +22,34 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("account", context =>
+    {
+        // Public GET pages do not consume attempts to submit forms.
+        // POST requests are limited separately for each route and IP address.
+        var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var key = $"{ip}:{context.Request.Path}";
+        return HttpMethods.IsGet(context.Request.Method)
+            ? RateLimitPartition.GetNoLimiter(key)
+            : RateLimitPartition.GetFixedWindowLimiter(
+                key,
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 15,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                });
+    });
+});
+
+builder.Services.AddDataProtection().SetApplicationName("ZnaiDe");
+builder.Services.AddSingleton<EmailCodeService>();
+builder.Services.AddSingleton<AccountEmailSender>();
+builder.Services.AddSingleton<RegistrationSession>();
 
 builder.Services.AddScoped<
     IPasswordHasher<UserAccount>,
@@ -80,6 +112,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 

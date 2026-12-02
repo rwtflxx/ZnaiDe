@@ -1,0 +1,51 @@
+@page
+@model ZnaiDe.Web.Pages.Account.VerifyEmailModel
+@{
+    ViewData["Title"] = "Підтвердження пошти";
+}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <h1 class="h3 mb-3">Підтвердження email</h1>
+            @if (Model.Confirmed)
+            {
+                <div class="alert alert-success">Пошту підтверджено. Тепер можна увійти.</div>
+                <a asp-page="/Account/Login" class="btn btn-primary">Увійти</a>
+            }
+            else
+            {
+                <p class="text-muted">На пошту надіслано шестизначний код. Він діє 10 хвилин.</p>
+                @if (!string.IsNullOrEmpty(Model.Notice))
+                {
+                    <div class="alert alert-warning">@Model.Notice</div>
+                }
+                @if (!string.IsNullOrEmpty(Model.DevelopmentCode))
+                {
+                    <div class="alert alert-warning">
+                        <strong>Лише локальна розробка:</strong> SMTP не налаштовано, лист не надсилався.
+                        Тестовий код: <strong>@Model.DevelopmentCode</strong>.
+                        Це не доводить, що пошта належить користувачеві.
+                    </div>
+                }
+                <form method="post" asp-page="/Account/VerifyEmail">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Електронна пошта</label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label">Шестизначний код</label>
+                        <input asp-for="Code" class="form-control" inputmode="numeric"
+                               pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" />
+                        <span asp-validation-for="Code" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Підтвердити пошту</button>
+                </form>
+                <form method="post" asp-page-handler="Resend" class="mt-3">
+                    <input type="hidden" asp-for="Email" />
+                    <button type="submit" class="btn btn-link">Надіслати код повторно</button>
+                </form>
+            }
+        </div></div>
+    </div>
+</div>

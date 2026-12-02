@@ -12,10 +12,10 @@ public partial class UserRepository
     {
         const string sql = """
             INSERT INTO dbo.Users
-                (DisplayName, Email, PasswordHash, Role, IsBlocked)
+                (DisplayName, Email, PasswordHash, Role, IsBlocked, EmailConfirmed)
             OUTPUT INSERTED.UserId
             VALUES
-                (@Name, @Email, @Hash, N'User', 0);
+                (@Name, @Email, @Hash, N'User', 0, 0);
             """;
 
         await using var connection =

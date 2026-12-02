@@ -14,5 +14,7 @@ public class UserAccount
 
     public bool IsBlocked { get; set; }
 
+    public bool EmailConfirmed { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }

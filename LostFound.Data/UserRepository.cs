@@ -22,7 +22,8 @@ public partial class UserRepository
                 PasswordHash,
                 Role,
                 IsBlocked,
-                CreatedAt
+                CreatedAt,
+                EmailConfirmed
             FROM dbo.Users
             WHERE Email = @Email;
             """;
@@ -57,7 +58,8 @@ public partial class UserRepository
             PasswordHash = reader.GetString(3),
             Role = reader.GetString(4),
             IsBlocked = reader.GetBoolean(5),
-            CreatedAt = reader.GetDateTime(6)
+            CreatedAt = reader.GetDateTime(6),
+            EmailConfirmed = reader.GetBoolean(7)
         };
     }
 }
