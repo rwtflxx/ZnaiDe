@@ -71,7 +71,11 @@ public class RegisterModel : PageModel
 
         if (_sender.IsConfigured)
         {
-            try { await _sender.SendCodeAsync(email, code); }
+            try
+            {
+                await _sender.SendCodeAsync(email, code);
+                TempData["CodeSentNotice"] = "Код надіслано на вашу пошту. Перевірте папки «Вхідні» та «Спам».";
+            }
             catch (Exception ex) when (ex is System.Net.Mail.SmtpException or InvalidOperationException)
             {
                 TempData["CodeDeliveryFailed"] = "Лист не вдалося надіслати. Можна повторити надсилання через хвилину.";

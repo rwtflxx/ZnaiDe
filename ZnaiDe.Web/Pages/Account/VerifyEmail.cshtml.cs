@@ -34,6 +34,7 @@ public class VerifyEmailModel : PageModel
     public bool Confirmed { get; private set; }
     public string? DevelopmentCode { get; private set; }
     public string? Notice { get; private set; }
+    public string? SentNotice { get; private set; }
 
     public void OnGet(string? email)
     {
@@ -41,6 +42,7 @@ public class VerifyEmailModel : PageModel
         if (_environment.IsDevelopment())
             DevelopmentCode = TempData["DevEmailCode"] as string;
         Notice = TempData["CodeDeliveryFailed"] as string;
+        SentNotice = TempData["CodeSentNotice"] as string;
     }
 
     public async Task<IActionResult> OnPostAsync()
@@ -84,8 +86,12 @@ public class VerifyEmailModel : PageModel
             }
         }
 
-        // A different browser can confirm email but must still log in with password.
-        return Page();
+        // The verification email is not a passwordless sign-in credential.
+        // If the original registration browser ticket has expired or is absent,
+        // use a normal password login, but do not ask for the email a second time.
+        TempData["VerifiedEmailForLogin"] = email;
+        TempData["VerifiedLoginNotice"] = "Пошту підтверджено. Введіть пароль, щоб увійти.";
+        return RedirectToPage("/Account/Login");
     }
 
     public async Task<IActionResult> OnPostResendAsync()
@@ -112,7 +118,12 @@ public class VerifyEmailModel : PageModel
         }
         if (_sender.IsConfigured)
         {
-            try { await _sender.SendCodeAsync(user.Email, code); }
+            try
+            {
+                await _sender.SendCodeAsync(user.Email, code);
+                SentNotice = "Код надіслано на вказану пошту. Перевірте папки «Вхідні» та «Спам».";
+                Notice = null;
+            }
             catch (Exception ex) when (ex is System.Net.Mail.SmtpException or InvalidOperationException)
             {
                 Notice = "Не вдалося відправити лист. Спробуйте пізніше.";

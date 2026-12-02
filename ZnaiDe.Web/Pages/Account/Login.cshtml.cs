@@ -25,6 +25,16 @@ public class LoginModel : PageModel
     [BindProperty]
     public LoginInput Input { get; set; } = new();
 
+    public string? VerifiedNotice { get; private set; }
+
+    public void OnGet()
+    {
+        // TempData is encrypted/signed by ASP.NET Core; no email in URL needed.
+        if (TempData["VerifiedEmailForLogin"] is string email)
+            Input.Email = email;
+        VerifiedNotice = TempData["VerifiedLoginNotice"] as string;
+    }
+
     public class LoginInput
     {
         [Required(ErrorMessage = "Введіть email")]

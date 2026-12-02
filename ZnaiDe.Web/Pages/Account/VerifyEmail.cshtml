@@ -14,7 +14,11 @@
             }
             else
             {
-                <p class="text-muted">На пошту надіслано шестизначний код. Він діє 10 хвилин.</p>
+                <p class="text-muted">Введіть шестизначний код, що діє 10 хвилин. Перевірте також папку «Спам».</p>
+                @if (!string.IsNullOrEmpty(Model.SentNotice))
+                {
+                    <div class="alert alert-success" role="status">@Model.SentNotice</div>
+                }
                 @if (!string.IsNullOrEmpty(Model.Notice))
                 {
                     <div class="alert alert-warning">@Model.Notice</div>
