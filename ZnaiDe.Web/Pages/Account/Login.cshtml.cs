@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ZnaiDe.Web.Pages.Account;
 
+[EnableRateLimiting("account")]
 public class LoginModel : PageModel
 {
     private readonly UserRepository _users;
@@ -91,7 +93,8 @@ public class LoginModel : PageModel
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
             new(ClaimTypes.Name, user.DisplayName),
             new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Role, user.Role)
+            new(ClaimTypes.Role, user.Role),
+            new("ZnaiDe.AuthVersion", user.AuthVersion.ToString())
         };
 
         var identity = new ClaimsIdentity(

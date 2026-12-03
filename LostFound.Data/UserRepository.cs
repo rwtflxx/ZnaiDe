@@ -23,7 +23,8 @@ public partial class UserRepository
                 Role,
                 IsBlocked,
                 CreatedAt,
-                EmailConfirmed
+                EmailConfirmed,
+                AuthVersion
             FROM dbo.Users
             WHERE Email = @Email;
             """;
@@ -59,7 +60,8 @@ public partial class UserRepository
             Role = reader.GetString(4),
             IsBlocked = reader.GetBoolean(5),
             CreatedAt = reader.GetDateTime(6),
-            EmailConfirmed = reader.GetBoolean(7)
+            EmailConfirmed = reader.GetBoolean(7),
+            AuthVersion = reader.GetInt32(8)
         };
     }
 }

@@ -16,5 +16,7 @@ public class UserAccount
 
     public bool EmailConfirmed { get; set; }
 
+    public int AuthVersion { get; set; } = 1;
+
     public DateTime CreatedAt { get; set; }
 }

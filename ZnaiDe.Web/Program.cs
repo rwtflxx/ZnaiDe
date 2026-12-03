@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using LostFound.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using System.Threading.RateLimiting;
 using ZnaiDe.Web.Services;
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +21,25 @@ builder.Services
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        // На кожному запиті перевіряємо блокування, роль і версію сесії.
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            if (!int.TryParse(context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out int id))
+            {
+                context.RejectPrincipal();
+                return;
+            }
+            var users = context.HttpContext.RequestServices.GetRequiredService<UserRepository>();
+            var state = await users.GetAuthStateAsync(id);
+            string? versionClaim = context.Principal?.FindFirst("ZnaiDe.AuthVersion")?.Value;
+            bool valid = AuthenticationRules.IsCookieValid(state,
+                context.Principal?.FindFirstValue(ClaimTypes.Role), versionClaim);
+            if (!valid)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -48,6 +69,7 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddDataProtection().SetApplicationName("ZnaiDe");
 builder.Services.AddSingleton<EmailCodeService>();
+builder.Services.AddSingleton<PasswordResetCodeService>();
 builder.Services.AddSingleton<AccountEmailSender>();
 builder.Services.AddSingleton<RegistrationSession>();
 
@@ -93,6 +115,10 @@ builder.Services.AddScoped<ChatRepository>(
 
 builder.Services.AddScoped<ReturnRepository>(
     _ => new ReturnRepository(connectionString));
+
+builder.Services.AddScoped<ReturnReminderRepository>(
+    _ => new ReturnReminderRepository(connectionString));
+builder.Services.AddHostedService<ReturnReminderWorker>();
 
 builder.Services.AddScoped<AdminRepository>(
     _ => new AdminRepository(connectionString));
