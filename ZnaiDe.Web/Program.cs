@@ -17,6 +17,7 @@ builder.Services
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
         options.Cookie.Name = "ZnaiDe.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
@@ -90,6 +91,9 @@ builder.Services.AddScoped<CategoryRepository>(
 
 builder.Services.AddScoped<ListingRepository>(
     _ => new ListingRepository(connectionString));
+
+builder.Services.AddScoped<ListingComplaintRepository>(
+    _ => new ListingComplaintRepository(connectionString));
 
 builder.Services.AddScoped<UserRepository>(
     _ => new UserRepository(connectionString));

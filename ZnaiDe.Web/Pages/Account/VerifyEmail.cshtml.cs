@@ -82,7 +82,7 @@ public class VerifyEmailModel : PageModel
             {
                 await RegistrationSession.SignInAsync(HttpContext, user);
                 TempData["EmailVerifiedNotice"] = "Пошту підтверджено. Вітаємо в «ЗнайДе»!";
-                return RedirectToPage("/Account/Index");
+                return RedirectToPage(RoleAccess.DashboardPage(user.Role));
             }
         }
 

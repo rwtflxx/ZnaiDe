@@ -14,7 +14,8 @@ public partial class ListingRepository
             SELECT l.ListingId, l.Type, l.Title, l.Description,
                    l.PlaceDetails, l.EventDate, l.Latitude, l.Longitude,
                    c.Name AS CategoryName, loc.District,
-                   loc.Name AS LocationName, u.DisplayName AS AuthorName
+                   loc.Name AS LocationName, u.DisplayName AS AuthorName,
+                   l.AuthorId, l.ReportStatus
             FROM dbo.Listings AS l
             JOIN dbo.Categories AS c ON c.CategoryId = l.CategoryId
             JOIN dbo.Locations AS loc ON loc.LocationId = l.LocationId
@@ -45,7 +46,9 @@ public partial class ListingRepository
                 CategoryName = reader.GetString(8),
                 District = reader.GetString(9),
                 LocationName = reader.GetString(10),
-                AuthorName = reader.GetString(11)
+                AuthorName = reader.GetString(11),
+                AuthorId = reader.GetInt32(12),
+                ReportStatus = reader.GetString(13)
             };
         }
 

@@ -107,6 +107,6 @@ public class LoginModel : PageModel
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal);
 
-        return RedirectToPage("/Account/Index");
+        return RedirectToPage(RoleAccess.DashboardPage(user.Role));
     }
 }

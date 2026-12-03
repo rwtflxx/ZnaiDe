@@ -2,6 +2,7 @@
 @model ZnaiDe.Web.Pages.Account.EditProfileModel
 @{
     ViewData["Title"] = "Редагувати профіль";
+    var returnPage = User.IsInRole("Admin") ? "/Admin/Profile" : "/Account/Index";
 }
 <section class="app-page settings-page">
     <div class="app-page-heading">
@@ -10,7 +11,7 @@
             <h1>Редагувати профіль</h1>
             <p>Оновіть ім'я, телефон та фото. Ці дані можна змінити будь-коли.</p>
         </div>
-        <a asp-page="/Account/Index" class="btn btn-outline-secondary">← До кабінету</a>
+        <a asp-page="@returnPage" class="btn btn-outline-secondary">← До кабінету</a>
     </div>
     <div class="row g-4">
         <div class="col-lg-7">
@@ -44,7 +45,7 @@
                 <div class="settings-avatar mb-3" aria-hidden="true">
                     @if (Model.Profile?.HasAvatar == true)
                     {
-                        <img src="@Url.Page("/Account/Index", "Avatar")" alt="" />
+                        <img src="@Url.Page(returnPage, "Avatar")" alt="" />
                     }
                     else
                     {

@@ -11,7 +11,7 @@
             <h1>Оголошення <span class="catalog-title-accent">Тернополя.</span></h1>
             <p>Загублені й знайдені речі в одному місці. Пошук починається тут.</p>
         </div>
-        @if (User.Identity?.IsAuthenticated == true)
+        @if (User.IsInRole("User"))
         {
             <a asp-page="/Listings/Create" class="btn btn-primary catalog-create">＋ Додати оголошення</a>
         }

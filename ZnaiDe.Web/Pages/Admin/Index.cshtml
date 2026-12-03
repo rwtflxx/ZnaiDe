@@ -12,7 +12,11 @@
             <h1>Адмінпанель «ЗнайДе»</h1>
             <p>Категорії, користувачі та модерація оголошень в одному місці.</p>
         </div>
-        <a class="btn btn-outline-primary" asp-page="/Admin/Reports/Index">▤ Аналітика та звіти</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-page="/Admin/Complaints">⚑ Скарги (@Model.Dashboard.PendingComplaints)</a>
+            <a class="btn btn-outline-primary" asp-page="/Admin/Reports/Index">▤ Аналітика та звіти</a>
+            <a class="btn btn-outline-secondary" asp-page="/Admin/Profile">Мій профіль</a>
+        </div>
     </div>
 
     @if (TempData["AdminSuccess"] is string success)
@@ -55,7 +59,14 @@
                     @foreach (var category in Model.Dashboard.Categories)
                     {
                         <tr>
-                            <td>@category.Name</td>
+                            <td>
+                                <form method="post" asp-page-handler="RenameCategory" class="d-flex gap-1 flex-wrap">
+                                    <input type="hidden" name="categoryId" value="@category.CategoryId" />
+                                    <input class="form-control form-control-sm" name="newName" value="@category.Name"
+                                           aria-label="Нова назва категорії" maxlength="100" required />
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Зберегти</button>
+                                </form>
+                            </td>
                             <td>@category.ActiveListingCount</td>
                             <td>@(category.IsActive ? "Активна" : "Вимкнена")</td>
                             <td>
@@ -70,6 +81,70 @@
                                         <input type="hidden" name="active" value="@(category.IsActive ? "false" : "true")" />
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">
                                             @(category.IsActive ? "Вимкнути" : "Увімкнути")
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4 admin-section-card">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Місця та райони</h2>
+            <p class="text-muted small">Вимкнення прибирає місце з нових форм, але не стирає історію.
+                Місце з активними оголошеннями вимкнути не можна; місце, що вже використовувалося, не перейменовується.</p>
+            <form method="post" asp-page-handler="CreateLocation" class="d-flex gap-2 flex-wrap mb-3">
+                <label class="visually-hidden" for="NewLocationDistrict">Район</label>
+                <input asp-for="NewLocationDistrict" class="form-control" style="max-width: 220px"
+                       maxlength="100" placeholder="Район" required />
+                <label class="visually-hidden" for="NewLocationName">Назва місця</label>
+                <input asp-for="NewLocationName" class="form-control" style="max-width: 300px"
+                       maxlength="150" placeholder="Назва місця" required />
+                <button class="btn btn-primary" type="submit">Додати місце</button>
+            </form>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Місце і район</th><th>Оголошення</th><th>Стан</th><th>Дія</th></tr></thead>
+                    <tbody>
+                    @foreach (var location in Model.Dashboard.Locations)
+                    {
+                        <tr>
+                            <td>
+                                @if (location.TotalListingCount == 0)
+                                {
+                                    <form method="post" asp-page-handler="RenameLocation" class="d-flex gap-1 flex-wrap">
+                                        <input type="hidden" name="locationId" value="@location.LocationId" />
+                                        <input class="form-control form-control-sm" name="newDistrict" value="@location.District"
+                                               aria-label="Район" maxlength="100" style="max-width: 175px" required />
+                                        <input class="form-control form-control-sm" name="newName" value="@location.Name"
+                                               aria-label="Назва місця" maxlength="150" style="max-width: 230px" required />
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Зберегти</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span>@location.District — @location.Name</span>
+                                }
+                            </td>
+                            <td>@location.ActiveListingCount активних / @location.TotalListingCount усього</td>
+                            <td>@(location.IsActive ? "Активне" : "Вимкнене")</td>
+                            <td>
+                                @if (location.IsActive && location.ActiveListingCount > 0)
+                                {
+                                    <span class="text-muted small">Є активні оголошення</span>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="LocationActive">
+                                        <input type="hidden" name="locationId" value="@location.LocationId" />
+                                        <input type="hidden" name="active" value="@(location.IsActive ? "false" : "true")" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            @(location.IsActive ? "Вимкнути" : "Увімкнути")
                                         </button>
                                     </form>
                                 }

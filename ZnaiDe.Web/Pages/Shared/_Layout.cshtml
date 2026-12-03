@@ -1,5 +1,6 @@
 @{
     var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var accountPage = User.IsInRole("Admin") ? "/Admin/Profile" : "/Account/Index";
 }
 <!DOCTYPE html>
 <html lang="uk">
@@ -57,13 +58,17 @@
                                 <svg class="user-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                             </button>
                             <div class="dropdown-menu dropdown-menu-end site-user-menu">
-                                <a class="dropdown-item @(currentPage == "/Account/Index" ? "active" : "")" asp-page="/Account/Index">♙ &nbsp; Мій кабінет</a>
-                                <a class="dropdown-item" asp-page="/Account/EditProfile">✎ &nbsp; Редагувати профіль</a>
-                                <a class="dropdown-item" asp-page="/Account/ChangePassword">♧ &nbsp; Змінити пароль</a>
                                 @if (User.IsInRole("Admin"))
                                 {
-                                    <a class="dropdown-item" asp-page="/Admin/Index">▤ &nbsp; Адмінпанель</a>
+                                    <a class="dropdown-item @(currentPage == "/Admin/Index" ? "active" : "")" asp-page="/Admin/Index">▤ &nbsp; Панель адміністратора</a>
+                                    <a class="dropdown-item @(currentPage == "/Admin/Profile" ? "active" : "")" asp-page="/Admin/Profile">♙ &nbsp; Мій профіль</a>
                                 }
+                                else
+                                {
+                                    <a class="dropdown-item @(currentPage == "/Account/Index" ? "active" : "")" asp-page="/Account/Index">♙ &nbsp; Мій кабінет</a>
+                                }
+                                <a class="dropdown-item" asp-page="/Account/EditProfile">✎ &nbsp; Редагувати профіль</a>
+                                <a class="dropdown-item" asp-page="/Account/ChangePassword">♧ &nbsp; Змінити пароль</a>
                                 <div class="dropdown-divider"></div>
                                 <form method="post" asp-page="/Account/Logout" class="m-0">
                                     <button type="submit" class="dropdown-item site-menu-logout">↪ &nbsp; Вийти</button>
@@ -81,20 +86,30 @@
 
                 <div class="collapse navbar-collapse site-nav-collapse order-xl-2" id="siteNav">
                     <ul class="navbar-nav site-links mx-xl-auto">
-                        <li class="nav-item"><a class="nav-link @(currentPage == "/Index" ? "active" : "")" asp-page="/Index" aria-current="@(currentPage == "/Index" ? "page" : null)">Головна</a></li>
-                        <li class="nav-item"><a class="nav-link @(currentPage.StartsWith("/Listings/") ? "active" : "")" asp-page="/Listings/Index">Оголошення</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Listings/Index" asp-route-type="Lost">Загублено</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-page="/Listings/Index" asp-route-type="Found">Знайдено</a></li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link @(currentPage == "/Admin/Index" ? "active" : "")" asp-page="/Admin/Index">Панель</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentPage == "/Admin/Complaints" ? "active" : "")" asp-page="/Admin/Complaints">Скарги</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentPage.StartsWith("/Admin/Reports") ? "active" : "")" asp-page="/Admin/Reports/Index">Звіти</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Listings/Index">Каталог</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link @(currentPage == "/Index" ? "active" : "")" asp-page="/Index" aria-current="@(currentPage == "/Index" ? "page" : null)">Головна</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentPage.StartsWith("/Listings/") ? "active" : "")" asp-page="/Listings/Index">Оголошення</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Listings/Index" asp-route-type="Lost">Загублено</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Listings/Index" asp-route-type="Found">Знайдено</a></li>
+                        }
                     </ul>
 
                     <div class="site-nav-actions d-flex align-items-xl-center gap-2 flex-wrap">
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.IsInRole("User"))
                         {
                             <a class="btn btn-primary btn-sm site-create-btn" asp-page="/Listings/Create">
                                 <span aria-hidden="true">＋</span> Додати оголошення
                             </a>
                         }
-                        else
+                        else if (User.Identity?.IsAuthenticated != true)
                         {
                             <a class="btn btn-link btn-sm site-login-btn" asp-page="/Account/Login">Увійти</a>
                             <a class="btn btn-primary btn-sm site-register-btn" asp-page="/Account/Register">Реєстрація</a>
@@ -132,7 +147,7 @@
                         <a asp-page="/Privacy">Конфіденційність</a>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <a asp-page="/Account/Index">Мій кабінет</a>
+                            <a asp-page="@accountPage">@(User.IsInRole("Admin") ? "Профіль адміністратора" : "Мій кабінет")</a>
                         }
                         else
                         {

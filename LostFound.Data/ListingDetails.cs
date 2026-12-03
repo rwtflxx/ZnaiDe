@@ -12,6 +12,8 @@ public sealed class ListingDetails
     public string District { get; set; } = string.Empty;
     public string LocationName { get; set; } = string.Empty;
     public string AuthorName { get; set; } = string.Empty;
+    public int AuthorId { get; set; }
+    public string ReportStatus { get; set; } = "None";
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public List<ListingPhotoInfo> Photos { get; } = new();

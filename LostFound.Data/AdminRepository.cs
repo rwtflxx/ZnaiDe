@@ -5,7 +5,7 @@ namespace LostFound.Data;
 
 // Захист перевіряється двічі: [Authorize(Roles="Admin")] у Razor і поточна роль у SQL.
 // Роль в cookie може бути застарілою після блокування / відкликання ролі.
-public sealed class AdminRepository
+public sealed partial class AdminRepository
 {
     private readonly string _connectionString;
 
@@ -42,7 +42,8 @@ public sealed class AdminRepository
             SELECT (SELECT COUNT(*) FROM dbo.Users),
                    (SELECT COUNT(*) FROM dbo.Listings WHERE Status = N'Active'),
                    (SELECT COUNT(*) FROM dbo.Listings WHERE Status = N'Hidden'),
-                   (SELECT COUNT(*) FROM dbo.Applications WHERE Status = N'Pending');
+                   (SELECT COUNT(*) FROM dbo.Applications WHERE Status = N'Pending'),
+                   (SELECT COUNT(*) FROM dbo.Listings WHERE ReportStatus = N'Pending');
             """;
         await using (var command = new SqlCommand(totalsSql, connection))
         await using (var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow))
@@ -53,6 +54,7 @@ public sealed class AdminRepository
                 result.ActiveListings = reader.GetInt32(1);
                 result.HiddenListings = reader.GetInt32(2);
                 result.PendingApplications = reader.GetInt32(3);
+                result.PendingComplaints = reader.GetInt32(4);
             }
         }
 
@@ -94,6 +96,32 @@ public sealed class AdminRepository
                     Name = reader.GetString(1),
                     IsActive = reader.GetBoolean(2),
                     ActiveListingCount = reader.GetInt32(3)
+                });
+            }
+        }
+
+        // Усі локації для адміністратора (включно з вимкненими).
+        const string locationsSql = """
+            SELECT loc.LocationId, loc.District, loc.Name, loc.IsActive,
+                   (SELECT COUNT(*) FROM dbo.Listings AS l
+                    WHERE l.LocationId = loc.LocationId AND l.Status = N'Active'),
+                   (SELECT COUNT(*) FROM dbo.Listings AS l
+                    WHERE l.LocationId = loc.LocationId)
+            FROM dbo.Locations AS loc ORDER BY loc.District, loc.Name;
+            """;
+        await using (var command = new SqlCommand(locationsSql, connection))
+        await using (var reader = await command.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                result.Locations.Add(new AdminLocationItem
+                {
+                    LocationId = reader.GetInt32(0),
+                    District = reader.GetString(1),
+                    Name = reader.GetString(2),
+                    IsActive = reader.GetBoolean(3),
+                    ActiveListingCount = reader.GetInt32(4),
+                    TotalListingCount = reader.GetInt32(5)
                 });
             }
         }

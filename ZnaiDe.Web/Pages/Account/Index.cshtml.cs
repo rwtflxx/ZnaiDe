@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ZnaiDe.Web.Pages.Account;
 
-[Authorize]
+[Authorize(Roles = RoleAccess.Member)]
 public class DashboardModel : PageModel
 {
     private readonly AccountDashboardRepository _repository;

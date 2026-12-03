@@ -7,7 +7,7 @@ using Microsoft.Data.SqlClient;
 
 namespace ZnaiDe.Web.Pages.Applications;
 
-[Authorize]
+[Authorize(Roles = RoleAccess.Member)]
 public class IndexModel : PageModel
 {
     private readonly ApplicationRepository _applications;

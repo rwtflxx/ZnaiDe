@@ -9,7 +9,7 @@ using Microsoft.Data.SqlClient;
 
 namespace ZnaiDe.Web.Pages.Listings;
 
-[Authorize]
+[Authorize(Roles = RoleAccess.Member)]
 public class EditModel : PageModel
 {
     private readonly ListingManageRepository _manage;

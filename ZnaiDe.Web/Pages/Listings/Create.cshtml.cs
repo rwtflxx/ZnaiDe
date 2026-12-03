@@ -12,7 +12,7 @@ using Microsoft.Data.SqlClient;
 
 namespace ZnaiDe.Web.Pages.Listings;
 
-[Authorize]
+[Authorize(Roles = RoleAccess.Member)]
 public class CreateModel : PageModel
 {
     private readonly CategoryRepository _categories;

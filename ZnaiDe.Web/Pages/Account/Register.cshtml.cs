@@ -31,8 +31,17 @@ public class RegisterModel : PageModel
     [BindProperty]
     public RegisterInput Input { get; set; } = new();
 
+    public IActionResult OnGet()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToPage(User.IsInRole("Admin") ? "/Admin/Index" : "/Account/Index");
+        return Page();
+    }
+
     public async Task<IActionResult> OnPostAsync()
     {
+        // Адміністратора не можна зареєструвати через публічну форму.
+        if (User.Identity?.IsAuthenticated == true) return Forbid();
         if (!ModelState.IsValid) return Page();
         if (!_sender.IsConfigured && !_environment.IsDevelopment())
         {

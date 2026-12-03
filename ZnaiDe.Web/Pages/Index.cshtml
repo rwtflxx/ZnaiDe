@@ -101,9 +101,13 @@
         <h2 id="cta-title">Допоможемо речам повернутися додому?</h2>
         <p>Кожне оголошення — це ще один шанс знайти загублене.</p>
     </div>
-    @if (User.Identity?.IsAuthenticated == true)
+    @if (User.IsInRole("User"))
     {
         <a class="btn btn-light" asp-page="/Listings/Create">Додати оголошення <span aria-hidden="true">↗</span></a>
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-light" asp-page="/Admin/Index">Панель адміністратора <span aria-hidden="true">↗</span></a>
     }
     else
     {

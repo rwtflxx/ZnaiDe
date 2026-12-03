@@ -8,7 +8,7 @@ using Microsoft.Data.SqlClient;
 
 namespace ZnaiDe.Web.Pages.Applications;
 
-[Authorize]
+[Authorize(Roles = RoleAccess.Member)]
 public class NewModel : PageModel
 {
     private readonly ApplicationRepository _applications;

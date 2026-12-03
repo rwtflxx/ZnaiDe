@@ -7,7 +7,7 @@ using Microsoft.Data.SqlClient;
 
 namespace ZnaiDe.Web.Pages.Listings;
 
-[Authorize]
+[Authorize(Roles = RoleAccess.Member)]
 public class CloseModel : PageModel
 {
     private readonly ListingManageRepository _manage;

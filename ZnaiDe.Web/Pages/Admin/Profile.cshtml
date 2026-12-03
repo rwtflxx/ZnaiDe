@@ -1,0 +1,68 @@
+@page
+@model ZnaiDe.Web.Pages.Admin.ProfileModel
+@{
+    ViewData["Title"] = "Профіль адміністратора";
+}
+@if (Model.Profile is { } admin)
+{
+    <section class="py-3 app-page dashboard-page admin-profile-page">
+        <div class="app-page-heading">
+            <div>
+                <span class="app-overline">НАЛАШТУВАННЯ АДМІНІСТРАТОРА</span>
+                <h1>Мій профіль</h1>
+                <p>Особисті дані вашого облікового запису адміністратора.</p>
+            </div>
+            <a class="btn btn-outline-primary" asp-page="/Admin/Index">← Панель керування</a>
+        </div>
+        @if (TempData["ProfileSaved"] is string saved)
+        {
+            <div class="alert alert-success" role="status">@saved</div>
+        }
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="card app-profile-card dashboard-profile-card">
+                    <div class="card-body">
+                        <div class="profile-avatar-wrap">
+                            <div class="app-profile-avatar profile-avatar-lg">
+                                @if (admin.HasAvatar)
+                                {
+                                    <img src="@Url.Page("/Admin/Profile", "Avatar")" alt="Фото мого профілю" />
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8Z"/></svg>
+                                }
+                            </div>
+                            <a class="profile-camera-link" asp-page="/Account/EditProfile" aria-label="Змінити фото" title="Змінити фото">✎</a>
+                        </div>
+                        <h2 class="h4 mb-3">Особисті дані</h2>
+                        <dl class="profile-data-list mb-0">
+                            <div><dt>Ім'я</dt><dd>@admin.DisplayName</dd></div>
+                            <div><dt>Електронна пошта</dt><dd class="text-break">@admin.Email</dd></div>
+                            @if (!string.IsNullOrWhiteSpace(admin.Phone))
+                            {
+                                <div><dt>Телефон (тільки вам)</dt><dd>@admin.Phone</dd></div>
+                            }
+                            <div><dt>Дата створення акаунта</dt><dd>@admin.CreatedAt.ToString("dd.MM.yyyy")</dd></div>
+                        </dl>
+                        <div class="profile-actions">
+                            <a asp-page="/Account/EditProfile" class="profile-action profile-action-main">✎ Редагувати профіль <span aria-hidden="true">›</span></a>
+                            <a asp-page="/Account/ChangePassword" class="profile-action">🔒 Змінити пароль <span aria-hidden="true">›</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card app-form-card h-100"><div class="card-body">
+                    <h2 class="h4 fw-bold mb-3">Керування платформою</h2>
+                    <p class="text-muted">Адміністратор керує користувачами, довідниками, скаргами та звітами. Оголошення й заявки створюють лише звичайні користувачі.</p>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-primary" asp-page="/Admin/Index">Панель керування</a>
+                        <a class="btn btn-outline-primary" asp-page="/Admin/Complaints">Перевірити скарги</a>
+                        <a class="btn btn-outline-primary" asp-page="/Admin/Reports/Index">Звіти та аналітика</a>
+                    </div>
+                </div></div>
+            </div>
+        </div>
+    </section>
+}

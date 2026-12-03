@@ -1,0 +1,95 @@
+@page
+@using LostFound.Data
+@model ZnaiDe.Web.Pages.Admin.ComplaintsModel
+@{
+    ViewData["Title"] = "Скарги на оголошення";
+}
+
+<section class="py-4 app-page admin-page">
+    <div class="app-page-heading">
+        <div>
+            <span class="app-overline">МОДЕРАЦІЯ</span>
+            <h1>Скарги на оголошення</h1>
+            <p>На розгляді: <strong>@Model.Overview.PendingCount</strong>. Перевіряйте вміст перед рішенням.</p>
+        </div>
+        <a asp-page="/Admin/Index" class="btn btn-outline-primary">← Адмінпанель</a>
+    </div>
+
+    @if (TempData["ComplaintSuccess"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["ComplaintError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <div class="card shadow-sm admin-section-card">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Скарги <span class="text-muted small">(останні 100, відкриті першими)</span></h2>
+            @if (Model.Overview.Items.Count == 0)
+            {
+                <p class="text-muted mb-0">Скарг ще немає.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                @foreach (var item in Model.Overview.Items)
+                {
+                    <article class="border rounded-3 p-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <h3 class="h6 mb-0">@item.Title <span class="text-muted">#@item.ListingId</span></h3>
+                            @if (item.ComplaintStatus == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">Очікує рішення</span>
+                            }
+                            else if (item.ComplaintStatus == "Actioned")
+                            {
+                                <span class="badge bg-secondary">Оголошення приховано</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Скаргу відхилено</span>
+                            }
+                        </div>
+                        <p class="mb-1"><strong>Причина:</strong> @ListingComplaintRules.ReasonLabel(item.Reason)</p>
+                        @if (!string.IsNullOrWhiteSpace(item.Note))
+                        {
+                            <p class="mb-1" style="white-space: pre-wrap"><strong>Коментар:</strong> @item.Note</p>
+                        }
+                        <p class="small text-muted mb-2">
+                            Автор: @item.AuthorName · Скаржився(-лася): @item.ReporterName ·
+                            @item.ReportedAt.ToString("dd.MM.yyyy HH:mm") UTC ·
+                            Стан оголошення: @item.ListingStatus
+                        </p>
+                        @if (item.ListingStatus == "Active")
+                        {
+                            <a asp-page="/Listings/Details" asp-route-id="@item.ListingId"
+                               class="btn btn-sm btn-outline-primary me-2">Перевірити оголошення</a>
+                        }
+                        @if (item.ComplaintStatus == "Pending")
+                        {
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <form method="post" asp-page-handler="Review">
+                                    <input type="hidden" name="listingId" value="@item.ListingId" />
+                                    <input type="hidden" name="decision" value="Dismiss" />
+                                    <button class="btn btn-sm btn-outline-success" type="submit">Відхилити скаргу</button>
+                                </form>
+                                @if (item.ListingStatus != "Closed")
+                                {
+                                    <form method="post" asp-page-handler="Review">
+                                        <input type="hidden" name="listingId" value="@item.ListingId" />
+                                        <input type="hidden" name="decision" value="Hide" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Приховати оголошення</button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    </article>
+                }
+                </div>
+            }
+        </div>
+    </div>
+    <p class="text-muted small mt-3">Спрощена модель: зберігається одна скарга та останнє рішення щодо оголошення. Історії всіх скарг немає.</p>
+</section>

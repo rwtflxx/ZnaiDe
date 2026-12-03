@@ -69,7 +69,7 @@ public sealed class EditProfileModel : PageModel
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)));
         TempData["ProfileSaved"] = "Дані профілю оновлено.";
-        return RedirectToPage("/Account/Index");
+        return RedirectToPage(RoleAccess.ProfilePage(Profile!.Role));
     }
 
     public async Task<IActionResult> OnPostAvatarAsync()
@@ -95,7 +95,7 @@ public sealed class EditProfileModel : PageModel
             return Page();
         }
         TempData["ProfileSaved"] = "Фото профілю оновлено.";
-        return RedirectToPage("/Account/Index");
+        return RedirectToPage(RoleAccess.ProfilePage(Profile!.Role));
     }
 
     public async Task<IActionResult> OnPostRemoveAvatarAsync()
@@ -103,6 +103,6 @@ public sealed class EditProfileModel : PageModel
         if (!await LoadProfileAsync()) return RedirectToPage("/Account/Login");
         await _users.RemoveAvatarAsync(Profile!.UserId);
         TempData["ProfileSaved"] = "Фото профілю видалено.";
-        return RedirectToPage("/Account/Index");
+        return RedirectToPage(RoleAccess.ProfilePage(Profile!.Role));
     }
 }

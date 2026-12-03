@@ -8,7 +8,7 @@ using Microsoft.Data.SqlClient;
 
 namespace ZnaiDe.Web.Pages.Applications;
 
-[Authorize]
+[Authorize(Roles = RoleAccess.Member)]
 public sealed class ChatModel : PageModel
 {
     private readonly ChatRepository _chats;

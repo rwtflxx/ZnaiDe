@@ -76,9 +76,32 @@ BEGIN
         ClosedAt        DATETIME2(0) NULL,
         CreatedAt       DATETIME2(0) NOT NULL CONSTRAINT DF_Listings_CreatedAt DEFAULT SYSUTCDATETIME(),
         UpdatedAt       DATETIME2(0) NOT NULL CONSTRAINT DF_Listings_UpdatedAt DEFAULT SYSUTCDATETIME(),
+        ReportStatus     NVARCHAR(12) NOT NULL CONSTRAINT DF_Listings_ReportStatus DEFAULT N'None',
+        ReportReason     NVARCHAR(24) NULL,
+        ReportNote       NVARCHAR(500) NULL,
+        ReportedById     INT NULL,
+        ReportedAt       DATETIME2(0) NULL,
+        ReportReviewedById INT NULL,
+        ReportReviewedAt DATETIME2(0) NULL,
         CONSTRAINT FK_Listings_Users FOREIGN KEY (AuthorId) REFERENCES dbo.Users(UserId),
         CONSTRAINT FK_Listings_Categories FOREIGN KEY (CategoryId) REFERENCES dbo.Categories(CategoryId),
         CONSTRAINT FK_Listings_Locations FOREIGN KEY (LocationId) REFERENCES dbo.Locations(LocationId),
+        CONSTRAINT FK_Listings_ReportedBy FOREIGN KEY (ReportedById) REFERENCES dbo.Users(UserId),
+        CONSTRAINT FK_Listings_ReportReviewedBy FOREIGN KEY (ReportReviewedById) REFERENCES dbo.Users(UserId),
+        CONSTRAINT CK_Listings_ReportStatus CHECK (ReportStatus IN (N'None', N'Pending', N'Dismissed', N'Actioned')),
+        CONSTRAINT CK_Listings_ReportReason CHECK (ReportReason IS NULL OR ReportReason IN
+            (N'Spam', N'Fraud', N'Abuse', N'Other')),
+        CONSTRAINT CK_Listings_ReportFields CHECK (
+            (ReportStatus = N'None' AND ReportReason IS NULL AND ReportNote IS NULL
+                AND ReportedById IS NULL AND ReportedAt IS NULL
+                AND ReportReviewedById IS NULL AND ReportReviewedAt IS NULL)
+            OR (ReportStatus = N'Pending' AND ReportReason IS NOT NULL
+                AND ReportedById IS NOT NULL AND ReportedAt IS NOT NULL
+                AND ReportReviewedById IS NULL AND ReportReviewedAt IS NULL)
+            OR (ReportStatus IN (N'Dismissed', N'Actioned') AND ReportReason IS NOT NULL
+                AND ReportedById IS NOT NULL AND ReportedAt IS NOT NULL
+                AND ReportReviewedById IS NOT NULL AND ReportReviewedAt IS NOT NULL)
+        ),
         CONSTRAINT CK_Listings_Type CHECK (Type IN (N'Lost', N'Found')),
         CONSTRAINT CK_Listings_Title CHECK (LEN(LTRIM(RTRIM(Title))) > 0),
         CONSTRAINT CK_Listings_Description CHECK (LEN(LTRIM(RTRIM(Description))) > 0),
