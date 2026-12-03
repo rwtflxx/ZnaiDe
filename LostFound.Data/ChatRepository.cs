@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 
 namespace LostFound.Data;
 
-public sealed class ChatRepository
+public sealed partial class ChatRepository
 {
     private readonly string _connectionString;
 

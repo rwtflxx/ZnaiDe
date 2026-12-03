@@ -127,6 +127,47 @@ public sealed class ChatModel : PageModel
         return Page();
     }
 
+    public async Task<IActionResult> OnPostEditMessageAsync(int id, int messageId, string? editedBody)
+    {
+        if (!TryGetCurrentUserId(out int userId)) return Challenge();
+        try
+        {
+            if (id <= 0 || messageId <= 0)
+                TempData["ChatError"] = $"Не передано ідентифікатор чату або повідомлення (чат: {id}, повідомлення: {messageId}).";
+            else if (!ChatRules.IsValidMessage(editedBody, false))
+                TempData["ChatError"] = "Введіть текст повідомлення до 2000 символів.";
+            else if (!await _chats.EditMessageAsync(id, messageId, userId, editedBody))
+                TempData["ChatError"] = $"Зміни не збережено: перевірте доступ або стан повідомлення (чат: {id}, повідомлення: {messageId}).";
+        }
+        catch (SqlException) { TempData["ChatError"] = "Не вдалося зберегти зміни."; }
+        return RedirectToPage("/Applications/Chat", new { id });
+    }
+
+    public async Task<IActionResult> OnPostDeleteMessageAsync(int id, int messageId)
+    {
+        if (!TryGetCurrentUserId(out int userId)) return Challenge();
+        try
+        {
+            if (id <= 0 || messageId <= 0)
+            {
+                TempData["ChatError"] = $"Не передано ідентифікатор чату або повідомлення (чат: {id}, повідомлення: {messageId}).";
+                return RedirectToPage("/Applications/Chat", new { id });
+            }
+            var keys = await _chats.DeleteMessageAsync(id, messageId, userId);
+            if (keys is null) TempData["ChatError"] =  $"Видалення недоступне: перевірте доступ або стан повідомлення (чат: {id}, повідомлення: {messageId}).";
+            else foreach (string key in keys)
+            {
+                if (!ChatRules.IsSafeStorageKey(key)) continue;
+                // Файли видаляємо лише після підтвердженого COMMIT.
+                try { System.IO.File.Delete(Path.Combine(_environment.ContentRootPath, "App_Data", "uploads", "messages", key)); }
+                catch (IOException) { /* Вкладення вже недоступне через БД. */ }
+                catch (UnauthorizedAccessException) { /* Потрібне ручне очищення сховища. */ }
+            }
+        }
+        catch (SqlException) { TempData["ChatError"] = "Не вдалося видалити повідомлення."; }
+        return RedirectToPage("/Applications/Chat", new { id });
+    }
+
     public async Task<IActionResult> OnPostInitiateReturnAsync(int id)
     {
         if (!TryGetCurrentUserId(out int userId)) return Challenge();

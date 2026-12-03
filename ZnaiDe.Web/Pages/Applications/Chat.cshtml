@@ -25,6 +25,11 @@
         <div class="alert alert-danger mt-3" role="alert">@returnError</div>
     }
 
+    @if (TempData["ChatError"] is string chatError)
+    {
+        <div class="alert alert-danger mt-3" role="alert">@chatError</div>
+    }
+
     <div class="messenger-window">
         <header class="messenger-header">
             <div class="messenger-avatar" aria-hidden="true">@otherInitial</div>
@@ -153,8 +158,43 @@
                                     <span>@attachment.OriginalFileName</span>
                                 </a>
                             }
-                            <time class="messenger-message-time" datetime="@message.SentAt.ToString("yyyy-MM-ddTHH:mm:ssZ")"
-                                  title="@message.SentAt.ToString("dd.MM.yyyy HH:mm") UTC">@message.SentAt.ToString("HH:mm") <span>UTC</span></time>
+                            <div class="messenger-message-meta">
+                                <time class="messenger-message-time" datetime="@message.SentAt.ToString("yyyy-MM-ddTHH:mm:ssZ")"
+                                      title="@message.SentAt.ToString("dd.MM.yyyy HH:mm") UTC">@message.SentAt.ToString("HH:mm") <span>UTC</span></time>
+                                @if (mine && chat.CanSend)
+                                {
+                                    <details class="messenger-message-actions">
+                                        <summary title="Дії з повідомленням" aria-label="Дії з повідомленням">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                                        </summary>
+                                        <div class="messenger-action-panel">
+                                            <button type="button" class="messenger-action-item" data-message-edit="@message.MessageId">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg> Редагувати
+                                            </button>
+                                            <form method="post" asp-page-handler="DeleteMessage" asp-route-id="@chat.ApplicationId">
+                                                <input type="hidden" name="id" value="@chat.ApplicationId" />
+                                                <input type="hidden" name="messageId" value="@message.MessageId" />
+                                                <button type="submit" class="messenger-action-item is-danger">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Видалити
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </details>
+                                }
+                            </div>
+                            @if (mine && chat.CanSend)
+                            {
+                                <form method="post" asp-page-handler="EditMessage" asp-route-id="@chat.ApplicationId" class="messenger-edit-form" id="message-editor-@message.MessageId" hidden>
+                                    <input type="hidden" name="id" value="@chat.ApplicationId" />
+                                    <input type="hidden" name="messageId" value="@message.MessageId" />
+                                    <label for="edit-message-@message.MessageId">Редагування повідомлення</label>
+                                    <textarea id="edit-message-@message.MessageId" name="editedBody" maxlength="2000" required rows="3" class="form-control form-control-sm">@message.Body</textarea>
+                                    <div class="messenger-edit-buttons">
+                                        <button type="button" class="btn btn-outline-light btn-sm" data-message-cancel>Скасувати</button>
+                                        <button type="submit" class="btn btn-light btn-sm">Зберегти</button>
+                                    </div>
+                                </form>
+                            }
                         </div>
                     </div>
                 }
@@ -205,6 +245,45 @@
 (() => {
     const thread = document.getElementById('messenger-thread');
     if (thread) thread.scrollTop = thread.scrollHeight;
+
+    const menus = Array.from(document.querySelectorAll('.messenger-message-actions'));
+    const editors = Array.from(document.querySelectorAll('.messenger-edit-form'));
+    const closeEditor = form => {
+        form.reset();
+        form.hidden = true;
+    };
+    menus.forEach(menu => {
+        menu.addEventListener('toggle', () => {
+            if (menu.open) menus.forEach(other => { if (other !== menu) other.open = false; });
+        });
+        menu.querySelector('[data-message-edit]').addEventListener('click', event => {
+            const form = document.getElementById('message-editor-' + event.currentTarget.dataset.messageEdit);
+            if (!form) return;
+            editors.forEach(closeEditor);
+            menu.open = false;
+            form.hidden = false;
+            form.querySelector('textarea').focus();
+        });
+    });
+    editors.forEach(form => {
+        form.querySelector('[data-message-cancel]').addEventListener('click', () => {
+            closeEditor(form);
+            form.closest('.messenger-bubble').querySelector('summary')?.focus();
+        });
+    });
+    document.addEventListener('click', event => {
+        menus.forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        menus.forEach(menu => { if (menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+        editors.forEach(form => {
+            if (!form.hidden && form.contains(document.activeElement)) {
+                closeEditor(form);
+                form.closest('.messenger-bubble').querySelector('summary')?.focus();
+            }
+        });
+    });
 
     const photo = document.getElementById('Photo');
     const attach = document.getElementById('messenger-photo-button');

@@ -869,3 +869,24 @@ html[data-bs-theme="dark"] .messenger-selected-file button { color: #d2e3ff; }
 @media print {
   .nav-utility-group { display: none !important; }
 }
+
+/* Compact message actions and inline editing */
+.messenger-message-meta { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 4px; }
+.messenger-message-meta .messenger-message-time { margin-top: 0; }
+.messenger-message-actions { position: relative; }
+.messenger-message-actions summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: #fff; }
+.messenger-message-actions summary::-webkit-details-marker { display: none; }
+.messenger-message-actions summary:hover, .messenger-message-actions[open] summary { background: rgba(255,255,255,.17); }
+.messenger-message-actions summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.messenger-message-actions summary svg { width: 19px; height: 19px; }
+.messenger-action-panel { min-width: 148px; padding: 4px; margin-top: 5px; background: var(--bs-body-bg, #fff); color: var(--bs-body-color, #172033); border: 1px solid var(--bs-border-color, #dbe3ee); border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.messenger-message-actions[open] { display: flex; flex-direction: column; align-items: flex-end; }
+.messenger-action-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; background: transparent; color: inherit; border: 0; border-radius: 6px; text-align: left; font-size: .85rem; }
+.messenger-action-item:hover, .messenger-action-item:focus-visible { background: var(--bs-tertiary-bg, #edf2f7); }
+.messenger-action-item svg { width: 16px; height: 16px; flex: none; }
+.messenger-action-item.is-danger { color: var(--bs-danger-text-emphasis, #b42318); }
+.messenger-edit-form { margin-top: 8px; width: min(260px, 100%); }
+.messenger-edit-form[hidden] { display: none !important; }
+.messenger-edit-form label { display: block; font-size: .78rem; margin-bottom: 5px; }
+.messenger-edit-form textarea { resize: vertical; min-width: 0; }
+.messenger-edit-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; margin-top: 7px; }
