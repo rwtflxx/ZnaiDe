@@ -265,7 +265,7 @@ public class CreateModel : PageModel
         }
     }
 
-    private static bool MatchesImageSignature(string path, string mime)
+    internal static bool MatchesImageSignature(string path, string mime)
     {
         Span<byte> header = stackalloc byte[12];
         using var file = System.IO.File.OpenRead(path);

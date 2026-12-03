@@ -48,13 +48,19 @@ public sealed class ListingManageRepository
         };
     }
 
-    public async Task<bool> UpdateAsync(EditableListing item, int authorId)
+    public async Task<bool> UpdateAsync(EditableListing item, int authorId) =>
+        (await UpdateWithPhotoAsync(item, authorId, null, false)).Saved;
+
+    public async Task<ListingEditResult> UpdateWithPhotoAsync(EditableListing item,
+        int authorId, ListingPhotoEdit? photo, bool removePhoto)
     {
-        if (item.ListingId <= 0 || authorId <= 0) return false;
+        if ((photo is not null && removePhoto) || (photo is not null && !photo.IsValid))
+            return new(false, Array.Empty<string>());
+        if (item.ListingId <= 0 || authorId <= 0) return new(false, Array.Empty<string>());
         if (string.IsNullOrWhiteSpace(item.Title) || string.IsNullOrWhiteSpace(item.Description) ||
             item.Title.Length > 150 || item.Description.Length > 2000 ||
             item.Latitude.HasValue != item.Longitude.HasValue)
-            return false;
+            return new(false, Array.Empty<string>());
 
         const string sql = """
             UPDATE dbo.Listings
@@ -76,7 +82,8 @@ public sealed class ListingManageRepository
 
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync();
-        await using var command = new SqlCommand(sql, connection);
+        await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
+        await using var command = new SqlCommand(sql, connection, transaction);
         command.Parameters.Add("@ListingId", SqlDbType.Int).Value = item.ListingId;
         command.Parameters.Add("@AuthorId", SqlDbType.Int).Value = authorId;
         command.Parameters.Add("@Title", SqlDbType.NVarChar, 150).Value = item.Title.Trim();
@@ -96,7 +103,43 @@ public sealed class ListingManageRepository
         lonParameter.Scale = 6;
         lonParameter.Value = (object?)item.Longitude ?? DBNull.Value;
 
-        return await command.ExecuteScalarAsync() is not null;
+        if (await command.ExecuteScalarAsync() is null)
+        {
+            await transaction.RollbackAsync();
+            return new(false, Array.Empty<string>());
+        }
+
+        var removed = new List<string>();
+        if (photo is not null || removePhoto)
+        {
+            // Редактор керує одним основним фото; інші вкладення не зачіпаємо.
+            const string photoSql = """
+                DECLARE @PhotoId int = (SELECT TOP (1) PhotoId FROM dbo.ListingPhotos
+                    WHERE ListingId = @ListingId ORDER BY IsPrimary DESC, PhotoId);
+                IF @Remove = 1
+                    DELETE dbo.ListingPhotos OUTPUT DELETED.StorageKey WHERE PhotoId = @PhotoId;
+                ELSE IF @PhotoId IS NOT NULL
+                    UPDATE dbo.ListingPhotos SET StorageKey = @Key, OriginalFileName = @Name,
+                        ContentType = @Mime, FileSizeBytes = @Size, IsPrimary = 1,
+                        UploadedAt = SYSUTCDATETIME()
+                    OUTPUT DELETED.StorageKey WHERE PhotoId = @PhotoId;
+                ELSE
+                    INSERT dbo.ListingPhotos (ListingId, StorageKey, OriginalFileName,
+                        ContentType, FileSizeBytes, IsPrimary)
+                    VALUES (@ListingId, @Key, @Name, @Mime, @Size, 1);
+                """;
+            await using var photoCommand = new SqlCommand(photoSql, connection, transaction);
+            photoCommand.Parameters.Add("@ListingId", SqlDbType.Int).Value = item.ListingId;
+            photoCommand.Parameters.Add("@Remove", SqlDbType.Bit).Value = removePhoto;
+            photoCommand.Parameters.Add("@Key", SqlDbType.NVarChar, 450).Value = (object?)photo?.StorageKey ?? DBNull.Value;
+            photoCommand.Parameters.Add("@Name", SqlDbType.NVarChar, 255).Value = (object?)photo?.OriginalFileName ?? DBNull.Value;
+            photoCommand.Parameters.Add("@Mime", SqlDbType.NVarChar, 50).Value = (object?)photo?.ContentType ?? DBNull.Value;
+            photoCommand.Parameters.Add("@Size", SqlDbType.BigInt).Value = (object?)photo?.FileSizeBytes ?? DBNull.Value;
+            await using var reader = await photoCommand.ExecuteReaderAsync();
+            while (await reader.ReadAsync()) removed.Add(reader.GetString(0));
+        }
+        await transaction.CommitAsync();
+        return new(true, removed);
     }
 
     // Ручне закриття = Withdrawn. Повернення речі оформлюємо окремою процедурою.

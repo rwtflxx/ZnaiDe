@@ -15,13 +15,24 @@ public class EditModel : PageModel
     private readonly ListingManageRepository _manage;
     private readonly CategoryRepository _categories;
     private readonly LocationRepository _locations;
+    private readonly ListingRepository _listings;
+    private readonly IWebHostEnvironment _environment;
+    private readonly ILogger<EditModel> _logger;
+    public ListingPhotoInfo? CurrentPhoto { get; private set; }
+    public int ListingId { get; private set; }
+    [BindProperty] public IFormFile? Photo { get; set; }
+    [BindProperty] public bool RemovePhoto { get; set; }
 
     public EditModel(ListingManageRepository manage,
-        CategoryRepository categories, LocationRepository locations)
+        CategoryRepository categories, LocationRepository locations,
+        ListingRepository listings, IWebHostEnvironment environment, ILogger<EditModel> logger)
     {
         _manage = manage;
         _categories = categories;
         _locations = locations;
+        _listings = listings;
+        _environment = environment;
+        _logger = logger;
     }
 
     public List<Category> Categories { get; private set; } = new();
@@ -67,6 +78,12 @@ public class EditModel : PageModel
         Locations = await _locations.GetAllAsync();
     }
 
+    private async Task LoadPhotoAsync(int id)
+    {
+        ListingId = id;
+        CurrentPhoto = (await _listings.GetDetailsAsync(id))?.Photos.FirstOrDefault();
+    }
+
     public async Task<IActionResult> OnGetAsync(int id)
     {
         var userId = CurrentUserId();
@@ -86,6 +103,7 @@ public class EditModel : PageModel
             Longitude = item.Longitude?.ToString(CultureInfo.InvariantCulture)
         };
         await LoadOptionsAsync();
+        await LoadPhotoAsync(id);
         return Page();
     }
 
@@ -97,6 +115,7 @@ public class EditModel : PageModel
             return NotFound();
 
         await LoadOptionsAsync();
+        await LoadPhotoAsync(id);
         if (!ModelState.IsValid) return Page();
 
         if (Input.EventDate.Date > DateTime.Today)
@@ -126,20 +145,84 @@ public class EditModel : PageModel
             Longitude = longitude
         };
 
+        if (Photo is not null && RemovePhoto)
+        {
+            ModelState.AddModelError(nameof(Photo), "Оберіть заміну або видалення фото, не обидві дії.");
+            return Page();
+        }
+
+        string? newPath = null;
+        bool saved = false;
+        bool databaseAttempted = false;
         try
         {
-            if (await _manage.UpdateAsync(listing, userId.Value))
-                return RedirectToPage("/Account/Index");
-
-            ModelState.AddModelError(string.Empty,
-                "Не вдалося зберегти. Перевірте категорію, місце та статус оголошення.");
+            ListingPhotoEdit? change = null;
+            if (Photo is not null)
+            {
+                var ext = Path.GetExtension(Photo.FileName).ToLowerInvariant();
+                string? mime = ext switch
+                {
+                    ".jpg" or ".jpeg" => "image/jpeg",
+                    ".png" => "image/png",
+                    ".webp" => "image/webp",
+                    _ => null
+                };
+                if (mime is null || Photo.Length is < 1 or > 5242880)
+                {
+                    ModelState.AddModelError(nameof(Photo), "Дозволені JPG, PNG, WEBP до 5 МБ.");
+                    return Page();
+                }
+                var name = $"{Guid.NewGuid():N}{ext}";
+                var folder = Path.Combine(_environment.ContentRootPath, "App_Data", "uploads", "listings");
+                Directory.CreateDirectory(folder);
+                newPath = Path.Combine(folder, name);
+                await using (var stream = new FileStream(newPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    await Photo.CopyToAsync(stream);
+                if (!CreateModel.MatchesImageSignature(newPath, mime))
+                {
+                    ModelState.AddModelError(nameof(Photo), "Вміст файлу не відповідає формату зображення.");
+                    return Page();
+                }
+                var original = Path.GetFileName(Photo.FileName.Replace('\\', '/'));
+                change = new($"listings/{name}", original[..Math.Min(255, original.Length)], mime, Photo.Length);
+            }
+            databaseAttempted = true;
+            var result = await _manage.UpdateWithPhotoAsync(listing, userId.Value, change, RemovePhoto);
+            saved = result.Saved;
+            databaseAttempted = false;
+            if (saved)
+            {
+                foreach (var key in result.RemovedKeys)
+                {
+                    var name = ListingPhotoEdit.TryGetFileName(key);
+                    if (name is not null)
+                        TryDelete(Path.Combine(_environment.ContentRootPath, "App_Data", "uploads", "listings", name));
+                }
+                return RedirectToPage("/Listings/Details", new { id });
+            }
+            ModelState.AddModelError(string.Empty, "Не вдалося зберегти. Перевірте категорію, місце та статус оголошення.");
         }
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            ModelState.AddModelError(string.Empty,
-                "Помилка бази даних під час редагування оголошення.");
+            _logger.LogError(ex, "Не вдалося зберегти оголошення {ListingId}", id);
+            ModelState.AddModelError(string.Empty, "Помилка бази даних. Перевірте стан оголошення перед повторною спробою.");
         }
-
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ModelState.AddModelError(nameof(Photo), "Не вдалося зберегти фотографію.");
+        }
+        finally
+        {
+            // При невідомому результаті SQL commit не видаляємо потенційно потрібний файл.
+            if (!saved && !databaseAttempted && newPath is not null) TryDelete(newPath);
+        }
         return Page();
+    }
+
+    private void TryDelete(string path)
+    {
+        try { System.IO.File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { _logger.LogWarning(ex, "Не вдалося видалити старий файл фото."); }
     }
 }

@@ -7,10 +7,10 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <h1 class="h3 mb-3">Редагувати оголошення</h1>
-        <p class="text-muted">Фотографія залишиться без змін. Ви можете змінити приблизне місце на карті.</p>
+        <p class="text-muted">Ви можете змінити основну фотографію та приблизне місце на карті.</p>
 
         <div class="card shadow-sm"><div class="card-body p-4">
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                 <div class="mb-3">
@@ -80,6 +80,22 @@
                     </div>
                 </div>
 
+                <div class="mb-4">
+                    @if (Model.CurrentPhoto is not null)
+                    {
+                        <img class="img-thumbnail d-block mb-2" style="max-height:200px;"
+                             src="@(Url.Page("/Listings/Details", "Photo", new { id = Model.ListingId, photoId = Model.CurrentPhoto.PhotoId }))" alt="Поточна фотографія" />
+                        <div class="form-check mb-2">
+                            <input asp-for="RemovePhoto" class="form-check-input" />
+                            <label asp-for="RemovePhoto" class="form-check-label">Видалити поточне фото</label>
+                        </div>
+                    }
+                    <label asp-for="Photo" class="form-label">Нова фотографія (необов'язково)</label>
+                    <input asp-for="Photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+                    <span asp-validation-for="Photo" class="text-danger"></span>
+                    <div class="form-text">JPG, PNG або WEBP, до 5 МБ. Нове фото автоматично замінить поточне. Якщо не вибирати файл і не позначати видалення, фото залишиться без змін.</div>
+                </div>
+
                 <div class="d-flex gap-2 flex-wrap">
                     <button type="submit" class="btn btn-primary">Зберегти зміни</button>
                     <a asp-page="/Account/Index" class="btn btn-outline-secondary">Скасувати</a>
@@ -95,6 +111,21 @@
 
 @section Scripts {
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (() => {
+            const photo = document.getElementById('Photo');
+            const removePhoto = document.getElementById('RemovePhoto');
+            if (!photo || !removePhoto) return;
+
+            photo.addEventListener('change', () => {
+                if (photo.files.length > 0) removePhoto.checked = false;
+            });
+
+            removePhoto.addEventListener('change', () => {
+                if (removePhoto.checked) photo.value = '';
+            });
+        })();
+    </script>
     <script>
         (() => {
             const latInput = document.getElementById('Input_Latitude');
