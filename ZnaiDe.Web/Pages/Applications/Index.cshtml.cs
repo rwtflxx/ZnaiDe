@@ -28,6 +28,26 @@ public class IndexModel : PageModel
         return Page();
     }
 
+    public async Task<IActionResult> OnPostCancelAsync(int id)
+    {
+        if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int userId))
+            return Challenge();
+
+        try
+        {
+            bool cancelled = await _applications.CancelPendingAsync(id, userId);
+            TempData[cancelled ? "Success" : "Error"] = cancelled
+                ? "Заявку скасовано. Вона залишиться у вашій історії."
+                : "Скасувати не вдалося: заявку вже розглянуто, оголошення закрито або це не ваша заявка.";
+        }
+        catch (SqlException)
+        {
+            TempData["Error"] = "Помилка скасування заявки. Спробуйте пізніше.";
+        }
+
+        return RedirectToPage("/Applications/Index");
+    }
+
     public async Task<IActionResult> OnPostDecideAsync(int id, string decision)
     {
         if (!ApplicationRules.IsDecision(decision)) return BadRequest();

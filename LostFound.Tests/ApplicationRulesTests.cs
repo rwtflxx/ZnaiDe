@@ -39,4 +39,24 @@ public class ApplicationRulesTests
     {
         Assert.False(ApplicationRules.IsDecision(decision));
     }
+    [Theory]
+    [InlineData("Pending", "Active", true)]
+    [InlineData("Pending", "Closed", false)]
+    [InlineData("Pending", "Hidden", false)]
+    [InlineData("Accepted", "Active", false)]
+    [InlineData("Rejected", "Active", false)]
+    [InlineData("Cancelled", "Active", false)]
+    [InlineData("Completed", "Active", false)]
+    public void Cancel_IsOnlyAvailableWhilePendingAndListingActive(
+        string applicationStatus, string listingStatus, bool expected)
+    {
+        Assert.Equal(expected, ApplicationRules.CanCancel(applicationStatus, listingStatus));
+    }
+
+    [Fact]
+    public void CancelledApplication_RendersReadableStatus()
+    {
+        Assert.Equal("Скасована", ApplicationRules.StatusLabel("Cancelled"));
+    }
+
 }

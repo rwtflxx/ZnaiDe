@@ -87,6 +87,37 @@ public sealed class ApplicationRepository
         await command.ExecuteNonQueryAsync();
     }
 
+    // Логічне видалення: зберігаємо запис і всю історію, але вимикаємо заявку.
+    // Усі перевірки входять в ОДИН умовний UPDATE — без окремого SELECT,
+    // щоб автор не встиг прийняти заявку між перевіркою і зміною статусу.
+    public async Task<bool> CancelPendingAsync(int applicationId, int applicantId)
+    {
+        if (applicationId <= 0 || applicantId <= 0) return false;
+
+        const string sql = """
+            UPDATE a
+               SET a.Status = N'Cancelled', a.IsActive = 0
+            FROM dbo.Applications AS a
+            INNER JOIN dbo.Listings AS l ON l.ListingId = a.ListingId
+            WHERE a.ApplicationId = @ApplicationId
+              AND a.ApplicantId = @ApplicantId
+              AND a.Status = N'Pending' AND a.IsActive = 1
+              AND l.Status = N'Active'
+              AND EXISTS (
+                  SELECT 1 FROM dbo.Users AS u
+                  WHERE u.UserId = @ApplicantId
+                    AND u.IsBlocked = 0 AND u.Role = N'User'
+              );
+            """;
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.Add("@ApplicationId", SqlDbType.Int).Value = applicationId;
+        command.Parameters.Add("@ApplicantId", SqlDbType.Int).Value = applicantId;
+        return await command.ExecuteNonQueryAsync() == 1;
+    }
+
     public async Task<ApplicationInbox> GetForUserAsync(int userId)
     {
         if (userId <= 0) throw new ArgumentOutOfRangeException(nameof(userId));

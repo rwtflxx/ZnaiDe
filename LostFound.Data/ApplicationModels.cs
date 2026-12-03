@@ -20,6 +20,7 @@ public sealed class ApplicationRecord
     public string OtherUserName { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public bool CanDecide => Status == "Pending" && ListingStatus == "Active";
+    public bool CanCancel => ApplicationRules.CanCancel(Status, ListingStatus);
 }
 
 public sealed class ApplicationInbox
@@ -36,6 +37,10 @@ public static class ApplicationRules
 
     public static bool IsDecision(string? decision) =>
         decision is "Accepted" or "Rejected";
+
+    // Заявник може відкликати лише заявку, яку автор ще не розглянув.
+    public static bool CanCancel(string? applicationStatus, string? listingStatus) =>
+        applicationStatus == "Pending" && listingStatus == "Active";
 
     public static string StatusLabel(string status) => status switch
     {
