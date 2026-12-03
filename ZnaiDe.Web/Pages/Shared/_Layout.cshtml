@@ -1,163 +1,156 @@
-
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+}
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0" />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f9fc" />
+    <script>
+        // Apply the saved color scheme before rendering to avoid a flash on reload.
+        (() => {
+            let preference = null;
+            try { preference = localStorage.getItem('znaide-theme'); } catch (_) { /* Storage may be unavailable. */ }
+            const scheme = (preference === 'light' || preference === 'dark')
+                ? preference
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', scheme);
+        })();
+    </script>
+    <meta name="description" content="ЗнайДе — онлайн-бюро знахідок Тернополя. Шукайте загублені речі та допомагайте повертати знайдені." />
     <title>@ViewData["Title"] - ЗнайДе</title>
-
-    <link rel="stylesheet"
-          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <link rel="stylesheet"
-          href="~/css/site.css"
-          asp-append-version="true" />
-
-    <link rel="stylesheet"
-          href="~/ZnaiDe.Web.styles.css"
-          asp-append-version="true" />
-
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ZnaiDe.Web.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-4">
-            <div class="container">
+    <a class="skip-to-content" href="#main-content">Перейти до вмісту</a>
 
-                <a class="navbar-brand fw-bold"
-                   asp-page="/Index">
-                    🔎 ЗнайДе
+    <header class="site-header">
+        <nav class="navbar navbar-expand-xl site-navbar" aria-label="Головна навігація">
+            <div class="container">
+                <a class="navbar-brand site-brand" asp-page="/Index" aria-label="ЗнайДе — на головну">
+                    <span class="brand-symbol" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none" focusable="false">
+                            <circle cx="14" cy="14" r="8.5" stroke="currentColor" stroke-width="3.5" />
+                            <path d="m20.5 20.5 6 6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+                            <circle cx="14" cy="14" r="2.4" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span>Знай<span class="brand-accent">Де</span><span class="brand-dot">.</span></span>
                 </a>
 
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#siteNav"
-                        aria-controls="siteNav"
-                        aria-expanded="false"
-                        aria-label="Показати меню">
+                <div class="nav-utility-group ms-auto order-xl-3">
+                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Перемкнути кольорову тему"
+                            aria-pressed="false" title="Перемкнути кольорову тему">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.2A9 9 0 0 1 10.8 3.1 9.1 9.1 0 1 0 20.9 13.2Z" /></svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+                    </button>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="dropdown site-user-dropdown">
+                            <button type="button" class="site-user-toggle" data-bs-toggle="dropdown"
+                                    aria-expanded="false" aria-label="Меню мого профілю" title="Мій профіль">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4" /><path d="M4.5 21v-2c0-4.1 3.1-6.5 7.5-6.5s7.5 2.4 7.5 6.5v2" /></svg>
+                                <svg class="user-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end site-user-menu">
+                                <a class="dropdown-item @(currentPage == "/Account/Index" ? "active" : "")" asp-page="/Account/Index">♙ &nbsp; Мій кабінет</a>
+                                <a class="dropdown-item" asp-page="/Account/EditProfile">✎ &nbsp; Редагувати профіль</a>
+                                <a class="dropdown-item" asp-page="/Account/ChangePassword">♧ &nbsp; Змінити пароль</a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a class="dropdown-item" asp-page="/Admin/Index">▤ &nbsp; Адмінпанель</a>
+                                }
+                                <div class="dropdown-divider"></div>
+                                <form method="post" asp-page="/Account/Logout" class="m-0">
+                                    <button type="submit" class="dropdown-item site-menu-logout">↪ &nbsp; Вийти</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button class="navbar-toggler site-nav-toggler order-xl-4" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#siteNav"
+                        aria-controls="siteNav" aria-expanded="false" aria-label="Показати меню">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="collapse navbar-collapse"
-                     id="siteNav">
+                <div class="collapse navbar-collapse site-nav-collapse order-xl-2" id="siteNav">
+                    <ul class="navbar-nav site-links mx-xl-auto">
+                        <li class="nav-item"><a class="nav-link @(currentPage == "/Index" ? "active" : "")" asp-page="/Index" aria-current="@(currentPage == "/Index" ? "page" : null)">Головна</a></li>
+                        <li class="nav-item"><a class="nav-link @(currentPage.StartsWith("/Listings/") ? "active" : "")" asp-page="/Listings/Index">Оголошення</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Listings/Index" asp-route-type="Lost">Загублено</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Listings/Index" asp-route-type="Found">Знайдено</a></li>
+                    </ul>
 
-                    <ul class="navbar-nav ms-auto">
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-page="/Index">
-                                Головна
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-page="/Listings/Index">
-                                Оголошення
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-page="/Listings/Index"
-                               asp-route-type="Lost">
-                                Загублено
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-page="/Listings/Index"
-                               asp-route-type="Found">
-                                Знайдено
-                            </a>
-                        </li>
-
-
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <li class="nav-item ms-lg-2">
-        <a class="btn btn-primary btn-sm mt-1"
-           asp-page="/Listings/Create">
-            + Додати оголошення
-        </a>
-    </li>
-}
-                        @* Меню користувача *@
-
+                    <div class="site-nav-actions d-flex align-items-xl-center gap-2 flex-wrap">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-page="/Account/Index">Мій кабінет</a>
-                            </li>
-                            @if (User.IsInRole("Admin"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-page="/Admin/Index">Адмінпанель</a>
-                                </li>
-                            }
-                            <li class="nav-item">
-                                <span class="nav-link fw-bold">
-                                    👤 @User.Identity.Name
-                                </span>
-                            </li>
-
-                            <li class="nav-item">
-                                <form method="post"
-                                      asp-page="/Account/Logout">
-                                    <button type="submit"
-                                            class="nav-link btn btn-link">
-                                        Вийти
-                                    </button>
-                                </form>
-                            </li>
+                            <a class="btn btn-primary btn-sm site-create-btn" asp-page="/Listings/Create">
+                                <span aria-hidden="true">＋</span> Додати оголошення
+                            </a>
                         }
                         else
                         {
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-page="/Account/Login">
-                                    Увійти
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-page="/Account/Register">
-                                    Реєстрація
-                                </a>
-                            </li>
+                            <a class="btn btn-link btn-sm site-login-btn" asp-page="/Account/Login">Увійти</a>
+                            <a class="btn btn-primary btn-sm site-register-btn" asp-page="/Account/Register">Реєстрація</a>
                         }
-
-                    </ul>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top text-muted mt-5 py-3">
+    <main id="main-content" class="site-main" role="main">
         <div class="container">
-            ЗнайДе — онлайн-бюро знахідок Тернополя
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-5">
+                    <div class="footer-brand">Знай<span>Де</span><b>.</b></div>
+                    <p class="footer-description mb-0">Загубив? Знайди. Знайшов? Поверни.<br />Онлайн-бюро знахідок Тернополя.</p>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <p class="footer-heading">Навігація</p>
+                    <div class="footer-links">
+                        <a asp-page="/Listings/Index">Усі оголошення</a>
+                        <a asp-page="/Listings/Index" asp-route-type="Lost">Загублено</a>
+                        <a asp-page="/Listings/Index" asp-route-type="Found">Знайдено</a>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <p class="footer-heading">Інформація</p>
+                    <div class="footer-links">
+                        <a asp-page="/Privacy">Конфіденційність</a>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-page="/Account/Index">Мій кабінет</a>
+                        }
+                        else
+                        {
+                            <a asp-page="/Account/Login">Увійти</a>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© @DateTime.Now.Year ЗнайДе</span>
+                <span>Створено для людей і загублених речей <span aria-hidden="true">♡</span></span>
+            </div>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="~/js/site.js"
-            asp-append-version="true"></script>
-
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

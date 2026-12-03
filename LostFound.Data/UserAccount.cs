@@ -18,5 +18,9 @@ public class UserAccount
 
     public int AuthVersion { get; set; } = 1;
 
+    public string? Phone { get; set; }
+
+    public bool HasAvatar { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }

@@ -1,0 +1,71 @@
+@page
+@model ZnaiDe.Web.Pages.Account.EditProfileModel
+@{
+    ViewData["Title"] = "Редагувати профіль";
+}
+<section class="app-page settings-page">
+    <div class="app-page-heading">
+        <div>
+            <span class="app-overline">НАЛАШТУВАННЯ АКАУНТА</span>
+            <h1>Редагувати профіль</h1>
+            <p>Оновіть ім'я, телефон та фото. Ці дані можна змінити будь-коли.</p>
+        </div>
+        <a asp-page="/Account/Index" class="btn btn-outline-secondary">← До кабінету</a>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card app-form-card"><div class="card-body">
+                <h2 class="h4 fw-bold mb-4">Особисті дані</h2>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <form method="post" asp-page-handler="Save">
+                    <div class="mb-3">
+                        <label asp-for="Input.DisplayName" class="form-label">Ім'я</label>
+                        <input asp-for="Input.DisplayName" class="form-control" autocomplete="name" maxlength="100" />
+                        <span asp-validation-for="Input.DisplayName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="profile-email">Електронна пошта</label>
+                        <input id="profile-email" class="form-control" value="@Model.Profile?.Email" readonly aria-describedby="email-help" />
+                        <div id="email-help" class="form-text">Для зміни email потрібна окрема перевірка нової адреси, тому тут поле захищено.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Input.Phone" class="form-label">Номер телефону (необов'язково)</label>
+                        <input asp-for="Input.Phone" class="form-control" type="tel" autocomplete="tel" placeholder="+380 67 123 45 67" maxlength="25" />
+                        <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                        <div class="form-text">Номер видно лише вам у кабінеті, не публікуємо його в оголошеннях.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+                </form>
+            </div></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card app-form-card"><div class="card-body">
+                <h2 class="h4 fw-bold mb-3">Фото профілю</h2>
+                <div class="settings-avatar mb-3" aria-hidden="true">
+                    @if (Model.Profile?.HasAvatar == true)
+                    {
+                        <img src="@Url.Page("/Account/Index", "Avatar")" alt="" />
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8Z"/></svg>
+                    }
+                </div>
+                <p class="text-muted small">PNG, JPG або WebP, до 1,5 МБ. Фото бачите лише ви.</p>
+                <form method="post" asp-page-handler="Avatar" enctype="multipart/form-data">
+                    <label class="form-label" for="AvatarUpload">Оберіть зображення</label>
+                    <input id="AvatarUpload" name="AvatarUpload" type="file" class="form-control mb-3" accept="image/png,image/jpeg,image/webp" required />
+                    <button type="submit" class="btn btn-primary w-100">Завантажити фото</button>
+                </form>
+                @if (Model.Profile?.HasAvatar == true)
+                {
+                    <form method="post" asp-page-handler="RemoveAvatar" class="mt-2">
+                        <button type="submit" class="btn btn-outline-danger w-100">Видалити фото</button>
+                    </form>
+                }
+            </div></div>
+            <a asp-page="/Account/ChangePassword" class="btn btn-outline-primary w-100 mt-3">Змінити пароль →</a>
+        </div>
+    </div>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -20,7 +20,8 @@ public sealed class AccountDashboardRepository
         await connection.OpenAsync();
 
         const string userSql = """
-            SELECT UserId, DisplayName, Email, Role, IsBlocked, CreatedAt
+            SELECT UserId, DisplayName, Email, Role, IsBlocked, CreatedAt, Phone,
+                   CAST(CASE WHEN AvatarData IS NULL THEN 0 ELSE 1 END AS bit) AS HasAvatar
             FROM dbo.Users
             WHERE UserId = @UserId;
             """;
@@ -40,7 +41,9 @@ public sealed class AccountDashboardRepository
                 Email = reader.GetString(2),
                 Role = reader.GetString(3),
                 IsBlocked = reader.GetBoolean(4),
-                CreatedAt = reader.GetDateTime(5)
+                CreatedAt = reader.GetDateTime(5),
+                Phone = reader.IsDBNull(6) ? null : reader.GetString(6),
+                HasAvatar = reader.GetBoolean(7)
             };
         }
 

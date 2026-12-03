@@ -12,13 +12,27 @@ namespace ZnaiDe.Web.Pages.Account;
 public class DashboardModel : PageModel
 {
     private readonly AccountDashboardRepository _repository;
+    private readonly UserRepository _users;
 
-    public DashboardModel(AccountDashboardRepository repository)
+    public DashboardModel(AccountDashboardRepository repository, UserRepository users)
     {
         _repository = repository;
+        _users = users;
     }
 
     public AccountDashboard? Dashboard { get; private set; }
+
+    // Приватне фото доступне тільки власнику через його авторизовану сесію.
+    public async Task<IActionResult> OnGetAvatarAsync()
+    {
+        if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int id) || id <= 0)
+            return Unauthorized();
+        var avatar = await _users.GetAvatarAsync(id);
+        if (avatar is null) return NotFound();
+        Response.Headers["Cache-Control"] = "private, no-store";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(avatar.Bytes, avatar.ContentType);
+    }
 
     public async Task<IActionResult> OnGetAsync()
     {

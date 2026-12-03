@@ -6,67 +6,109 @@
 
 @if (Model.Dashboard is { } dashboard)
 {
-    <section class="py-3">
-        <h1 class="h2 fw-bold mb-2">Мій кабінет</h1>
-        <p class="text-muted mb-4">Ваш профіль та власні оголошення в «ЗнайДе».</p>
+    <section class="py-3 app-page dashboard-page dashboard-redesign">
+        <div class="app-page-heading dashboard-heading">
+            <div>
+                <span class="app-overline">ОСОБИСТИЙ ПРОСТІР</span>
+                <h1>Мій кабінет</h1>
+                <p>Керуйте оголошеннями, переглядайте заявки та повертайте загублене.</p>
+            </div>
+        </div>
         @if (TempData["EmailVerifiedNotice"] is string emailNotice)
         {
             <div class="alert alert-success" role="status">@emailNotice</div>
         }
+        @if (TempData["ProfileSaved"] is string savedNotice)
+        {
+            <div class="alert alert-success" role="status">@savedNotice</div>
+        }
 
-        <div class="row g-4">
+        <div class="row g-4 align-items-stretch">
             <div class="col-lg-4">
-                <div class="card shadow-sm h-100">
+                <div class="card app-profile-card dashboard-profile-card h-100">
                     <div class="card-body">
-                        <h2 class="h5 mb-3">👤 Мій профіль</h2>
-                        <dl class="mb-0">
-                            <dt>Ім'я</dt>
-                            <dd>@dashboard.User.DisplayName</dd>
-                            <dt>Електронна пошта</dt>
-                            <dd class="text-break">@dashboard.User.Email</dd>
-                            <dt>Роль</dt>
-                            <dd>@(dashboard.User.Role == "Admin" ? "Адміністратор" : "Користувач")</dd>
-                            <dt>Дата реєстрації</dt>
-                            <dd>@dashboard.User.CreatedAt.ToString("dd.MM.yyyy")</dd>
+                        <div class="profile-avatar-wrap">
+                            <div class="app-profile-avatar profile-avatar-lg">
+                                @if (dashboard.User.HasAvatar)
+                                {
+                                    <img src="@Url.Page("/Account/Index", "Avatar")" alt="Моє фото профілю" />
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8Z" /></svg>
+                                }
+                            </div>
+                            <a class="profile-camera-link" asp-page="/Account/EditProfile" title="Змінити фото" aria-label="Змінити фото профілю">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="3"/></svg>
+                            </a>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <h2 class="h4 mb-0">Мій профіль</h2>
+                            <a asp-page="/Account/EditProfile" class="profile-edit-icon" title="Редагувати профіль" aria-label="Редагувати профіль">✎</a>
+                        </div>
+                        <dl class="profile-data-list mb-0">
+                            <div><dt>Ім'я</dt><dd>@dashboard.User.DisplayName</dd></div>
+                            <div><dt>Електронна пошта</dt><dd class="text-break">@dashboard.User.Email</dd></div>
+                            @if (!string.IsNullOrWhiteSpace(dashboard.User.Phone))
+                            {
+                                <div><dt>Телефон (видно тільки вам)</dt><dd>@dashboard.User.Phone</dd></div>
+                            }
+                            <div><dt>Дата реєстрації</dt><dd>@dashboard.User.CreatedAt.ToString("dd.MM.yyyy")</dd></div>
                         </dl>
-                        <p class="small text-muted mb-0">Редагування профілю додамо пізніше.</p>
+                        <div class="profile-actions">
+                            <a asp-page="/Account/EditProfile" class="profile-action profile-action-main">
+                                <span aria-hidden="true">✎</span> Редагувати профіль <span aria-hidden="true">›</span>
+                            </a>
+                            <a asp-page="/Account/ChangePassword" class="profile-action">
+                                <span aria-hidden="true">♙</span> Змінити пароль <span aria-hidden="true">›</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-8">
-                <div class="row g-3 mb-3">
+                <div class="row g-3 mb-4 app-stats dashboard-stats">
                     <div class="col-sm-4">
-                        <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="card h-100"><div class="card-body">
+                            <span class="stat-icon stat-blue" aria-hidden="true">▤</span>
                             <div class="text-muted small">Усі мої оголошення</div>
                             <div class="fs-2 fw-bold">@dashboard.Listings.Count</div>
                         </div></div>
                     </div>
                     <div class="col-sm-4">
-                        <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="card h-100"><div class="card-body">
+                            <span class="stat-icon stat-green" aria-hidden="true">✓</span>
                             <div class="text-muted small">Активні</div>
                             <div class="fs-2 fw-bold">@dashboard.ActiveCount</div>
                         </div></div>
                     </div>
                     <div class="col-sm-4">
-                        <div class="card shadow-sm h-100"><div class="card-body">
+                        <div class="card h-100"><div class="card-body">
+                            <span class="stat-icon stat-orange" aria-hidden="true">☷</span>
                             <div class="text-muted small">Загублено / Знайдено</div>
                             <div class="fs-2 fw-bold">@dashboard.LostCount / @dashboard.FoundCount</div>
                         </div></div>
                     </div>
                 </div>
 
-                <div class="card shadow-sm">
+                <div class="card app-list-panel dashboard-list-panel">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                            <h2 class="h5 mb-0">Мої оголошення</h2>
-                            <a asp-page="/Applications/Index" class="btn btn-outline-primary btn-sm">Мої заявки</a>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h2 class="h4 mb-0">Мої оголошення</h2>
+                            <a asp-page="/Applications/Index" class="btn btn-outline-primary btn-sm">▤ Мої заявки</a>
                         </div>
-
                         @if (dashboard.Listings.Count == 0)
                         {
-                            <div class="alert alert-light border mb-0">
-                                Ви ще не створювали оголошень. <a asp-page="/Listings/Create">Додайте перше оголошення</a>.
+                            <div class="dashboard-empty-state">
+                                <svg viewBox="0 0 120 120" fill="none" aria-hidden="true" focusable="false">
+                                    <rect x="29" y="22" width="61" height="77" rx="10" transform="rotate(-10 29 22)" stroke="#a2bfff" stroke-width="6" fill="#edf4ff"/>
+                                    <path d="m45 47 26-4M48 61l25-4M51 75l15-3" stroke="#b3c9ff" stroke-width="6" stroke-linecap="round"/>
+                                    <circle cx="83" cy="84" r="17" stroke="#417cf5" stroke-width="6" fill="#f4f8ff"/>
+                                    <path d="m96 97 15 15" stroke="#417cf5" stroke-width="6" stroke-linecap="round"/>
+                                </svg>
+                                <p>У вас ще немає оголошень.</p>
+                                <a asp-page="/Listings/Create" class="btn btn-primary">＋ Додати перше оголошення</a>
                             </div>
                         }
                         else
@@ -74,7 +116,7 @@
                             <div class="list-group list-group-flush">
                                 @foreach (var item in dashboard.Listings)
                                 {
-                                    <div class="list-group-item px-0">
+                                    <div class="list-group-item px-0 app-dashboard-listing">
                                         <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
                                             <div>
                                                 <div class="fw-semibold">@item.Title</div>
@@ -91,18 +133,9 @@
                                         @if (item.Status == "Active")
                                         {
                                             <div class="d-flex flex-wrap gap-2 mt-2">
-                                                <a class="btn btn-sm btn-outline-secondary"
-                                                   asp-page="/Listings/Details" asp-route-id="@item.ListingId">
-                                                    Переглянути
-                                                </a>
-                                                <a class="btn btn-sm btn-outline-primary"
-                                                   asp-page="/Listings/Edit" asp-route-id="@item.ListingId">
-                                                    Редагувати
-                                                </a>
-                                                <a class="btn btn-sm btn-outline-danger"
-                                                   asp-page="/Listings/Close" asp-route-id="@item.ListingId">
-                                                    Закрити
-                                                </a>
+                                                <a class="btn btn-sm btn-outline-secondary" asp-page="/Listings/Details" asp-route-id="@item.ListingId">Переглянути</a>
+                                                <a class="btn btn-sm btn-outline-primary" asp-page="/Listings/Edit" asp-route-id="@item.ListingId">Редагувати</a>
+                                                <a class="btn btn-sm btn-outline-danger" asp-page="/Listings/Close" asp-route-id="@item.ListingId">Закрити</a>
                                             </div>
                                         }
                                     </div>
@@ -113,10 +146,10 @@
                 </div>
             </div>
         </div>
-
-        <div class="alert alert-light border mt-4">
-            <strong>Наступні можливості:</strong> заявки на речі, приватні повідомлення
-            та підтвердження повернень — їх додамо окремими етапами.
+        <div class="app-help-strip mt-4">
+            <span aria-hidden="true">✦</span>
+            <div><strong>Залишайтеся на зв'язку.</strong> Переглядайте свої заявки та спілкуйтеся з іншими користувачами у приватному чаті.</div>
+            <a asp-page="/Applications/Index" class="btn btn-outline-primary btn-sm">Мої заявки →</a>
         </div>
     </section>
 }

@@ -4,92 +4,101 @@
     ViewData["Title"] = "Каталог оголошень";
 }
 
-<section class="container py-4">
-    <div class="mb-4">
-        <h1 class="fw-bold">Оголошення</h1>
-        <p class="text-muted">Шукайте загублені та знайдені речі в Тернополі.</p>
+<section class="catalog-page">
+    <div class="catalog-intro">
+        <div>
+            <span class="section-kicker">ЗНАЙДИ ТЕ, ЩО ШУКАЄШ</span>
+            <h1>Оголошення <span class="catalog-title-accent">Тернополя.</span></h1>
+            <p>Загублені й знайдені речі в одному місці. Пошук починається тут.</p>
+        </div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="/Listings/Create" class="btn btn-primary catalog-create">＋ Додати оголошення</a>
+        }
     </div>
 
-    <form method="get" asp-page="/Listings/Index" class="row g-3 p-3 border rounded-3 bg-light mb-4">
-        <div class="col-12 col-lg-4">
-            <label class="form-label" for="search">Назва речі</label>
-            <input id="search" name="search" type="search" maxlength="150"
-                   value="@Model.Search" class="form-control"
-                   placeholder="Наприклад, ключі або гаманець" />
-        </div>
-        <div class="col-6 col-lg-2">
-            <label class="form-label" for="type">Тип</label>
-            <select id="type" name="type" class="form-select">
-                <option value="">Усі</option>
-                <option value="Lost" selected="@(Model.SelectedType == "Lost")">Загублено</option>
-                <option value="Found" selected="@(Model.SelectedType == "Found")">Знайдено</option>
-            </select>
-        </div>
-        <div class="col-6 col-lg-3">
-            <label class="form-label" for="categoryId">Категорія</label>
-            <select id="categoryId" name="categoryId" class="form-select">
-                <option value="">Усі категорії</option>
-                @foreach (var category in Model.Categories)
-                {
-                    <option value="@category.CategoryId"
-                            selected="@(Model.SelectedCategoryId == category.CategoryId)">
-                        @category.Name
-                    </option>
-                }
-            </select>
-        </div>
-        <div class="col-12 col-lg-3">
-            <label class="form-label" for="district">Район</label>
-            <select id="district" name="district" class="form-select">
-                <option value="">Усі райони</option>
-                @foreach (var district in Model.Districts)
-                {
-                    <option value="@district" selected="@(Model.SelectedDistrict == district)">
-                        @district
-                    </option>
-                }
-            </select>
-        </div>
-        <div class="col-12 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Знайти</button>
-            <a asp-page="/Listings/Index" class="btn btn-outline-secondary">Скинути фільтри</a>
+    <form method="get" asp-page="/Listings/Index" class="catalog-filters" role="search" aria-label="Фільтри оголошень">
+        <div class="row g-3">
+            <div class="col-12 col-lg-5">
+                <label class="form-label" for="search">Що шукаєте?</label>
+                <input id="search" name="search" type="search" maxlength="150"
+                       value="@Model.Search" class="form-control"
+                       placeholder="Назва речі: ключі, сумка, телефон..." />
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="type">Тип</label>
+                <select id="type" name="type" class="form-select">
+                    <option value="">Усі</option>
+                    <option value="Lost" selected="@(Model.SelectedType == "Lost")">Загублено</option>
+                    <option value="Found" selected="@(Model.SelectedType == "Found")">Знайдено</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="categoryId">Категорія</label>
+                <select id="categoryId" name="categoryId" class="form-select">
+                    <option value="">Усі категорії</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId" selected="@(Model.SelectedCategoryId == category.CategoryId)">@category.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-lg-3">
+                <label class="form-label" for="district">Район</label>
+                <select id="district" name="district" class="form-select">
+                    <option value="">Усі райони</option>
+                    @foreach (var district in Model.Districts)
+                    {
+                        <option value="@district" selected="@(Model.SelectedDistrict == district)">@district</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 d-flex flex-wrap align-items-center gap-2 catalog-filter-actions">
+                <button type="submit" class="btn btn-primary">Шукати оголошення <span aria-hidden="true">↗</span></button>
+                <a asp-page="/Listings/Index" class="btn btn-outline-secondary">Очистити фільтри</a>
+            </div>
         </div>
     </form>
 
-    <p class="text-muted">Знайдено оголошень: <strong>@Model.Listings.Count</strong></p>
+    <div class="catalog-results-heading">
+        <div><span class="catalog-result-mark" aria-hidden="true"></span><h2>Результати пошуку</h2></div>
+        <span class="results-count">Оголошень: <strong>@Model.Listings.Count</strong></span>
+    </div>
 
     @if (Model.Listings.Count == 0)
     {
-        <div class="alert alert-info" role="status">
-            За цими умовами оголошень не знайдено. Спробуйте змінити фільтри.
+        <div class="empty-state catalog-empty" role="status">
+            <span class="empty-state-symbol" aria-hidden="true">⌕</span>
+            <h3>Поки нічого не знайдено</h3>
+            <p>Спробуйте інші слова, район чи категорію — потрібне оголошення може бути зовсім поруч.</p>
+            <a asp-page="/Listings/Index" class="btn btn-outline-primary">Показати всі оголошення</a>
         </div>
     }
     else
     {
-        <div class="row g-3">
+        <div class="row g-4">
             @foreach (var listing in Model.Listings)
             {
-                <div class="col-md-6 col-lg-4">
-                    <article class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            @if (listing.Type == "Found")
-                            {
-                                <span class="badge bg-success mb-2">Знайдено</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-warning text-dark mb-2">Загублено</span>
-                            }
-                            <h2 class="h5 card-title">@listing.Title</h2>
-                            <p class="mb-1">Категорія: @listing.CategoryName</p>
-                            <p class="mb-1">Район: @listing.District</p>
-                            <p class="mb-1">Місце: @listing.LocationName</p>
-                            <p class="mb-1">Дата: @listing.EventDate.ToString("dd.MM.yyyy")</p>
-                            <p class="text-muted small mt-3 mb-0">Автор: @listing.AuthorName</p>
+                <div class="col-md-6 col-xl-4">
+                    <article class="listing-card h-100">
+                        <div class="listing-card-visual @(listing.Type == "Found" ? "listing-found" : "listing-lost")">
+                            <span class="listing-visual-symbol" aria-hidden="true">@(listing.Type == "Found" ? "✓" : "?")</span>
+                            <span class="listing-visual-label">ЗНАЙДЕ / ТЕРНОПІЛЬ</span>
                         </div>
-                        <div class="card-footer bg-white border-0">
-                            <a asp-page="/Listings/Details" asp-route-id="@listing.ListingId"
-                               class="btn btn-outline-primary btn-sm">Детальніше</a>
+                        <div class="listing-card-content">
+                            <span class="listing-type @(listing.Type == "Found" ? "type-found" : "type-lost")">
+                                <span aria-hidden="true">●</span> @(listing.Type == "Found" ? "Знайдено" : "Загублено")
+                            </span>
+                            <h3><a asp-page="/Listings/Details" asp-route-id="@listing.ListingId">@listing.Title</a></h3>
+                            <p class="listing-card-category">@listing.CategoryName</p>
+                            <div class="listing-card-meta">
+                                <span><span aria-hidden="true">⌖</span> @listing.District · @listing.LocationName</span>
+                                <span><span aria-hidden="true">◷</span> <time datetime="@listing.EventDate.ToString("yyyy-MM-dd")">@listing.EventDate.ToString("dd.MM.yyyy")</time></span>
+                            </div>
+                        </div>
+                        <div class="listing-card-bottom">
+                            <span class="listing-card-author">@listing.AuthorName</span>
+                            <a asp-page="/Listings/Details" asp-route-id="@listing.ListingId" aria-label="Переглянути оголошення: @listing.Title" class="listing-card-more">Детальніше <span aria-hidden="true">↗</span></a>
                         </div>
                     </article>
                 </div>

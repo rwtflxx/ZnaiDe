@@ -6,15 +6,20 @@
     ViewData["Title"] = "Додати оголошення";
 }
 
+<div class="app-page listing-create-page">
 <div class="row justify-content-center">
     <div class="col-lg-8">
 
-        <h1 class="mb-2">Додати оголошення</h1>
-        <p class="text-muted mb-4">
-            Допоможіть загубленій речі знайти свого власника!
-        </p>
+        <div class="app-page-heading app-form-heading">
+            <div>
+                <span class="app-overline">РАЗОМ ПОВЕРТАЄМО ЗАГУБЛЕНЕ</span>
+                <h1>Додати оголошення</h1>
+                <p>Розкажіть, що загубили або знайшли. Деталі допоможуть знайти потрібну людину.</p>
+            </div>
+        </div>
 
-        <div class="card shadow-sm">
+        <div class="app-form-tip"><span aria-hidden="true">✦</span><span>Публікуйте лише приблизне місце. Особистими даними можна обмінятися пізніше в приватному чаті.</span></div>
+        <div class="card shadow-sm app-form-card">
             <div class="card-body p-4">
 
                 <form method="post" enctype="multipart/form-data">
@@ -155,7 +160,7 @@
                     </div>
 
                     <button type="submit"
-                            class="btn btn-primary">
+                            class="btn btn-primary app-submit-btn">
                         Опублікувати оголошення
                     </button>
 
@@ -170,6 +175,7 @@
         </div>
 
     </div>
+</div>
 </div>
 
 @section Styles {

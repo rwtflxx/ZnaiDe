@@ -1,47 +1,112 @@
-﻿@page
+@page
 @model IndexModel
-
 @{
-    ViewData["Title"] = "ЗнайДе — Головна";
+    ViewData["Title"] = "Онлайн-бюро знахідок Тернополя";
 }
 
-<div class="text-center mt-5">
-    <h1 class="display-4 fw-bold">ЗнайДе 🔎</h1>
+<section class="home-hero" aria-labelledby="home-title">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-7 home-hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Онлайн-бюро знахідок у Тернополі</span>
+            <h1 id="home-title">Кожна річ має<br /><span>знайти свій шлях</span><br />додому.</h1>
+            <p class="hero-lead">Загубили щось важливе чи знайшли чужу річ? «ЗнайДе» допомагає людям знаходити одне одного та повертати загублене.</p>
 
-    <p class="lead">
-        Загубив? Знайди. Знайшов? Поверни.
-    </p>
+            <form method="get" asp-page="/Listings/Index" class="hero-search" role="search" aria-label="Пошук оголошень">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.3" /><path d="m16.3 16.3 5 5" /></svg>
+                <label for="home-search" class="visually-hidden">Що шукаєте?</label>
+                <input id="home-search" name="search" type="search" maxlength="150" placeholder="Що шукаєте? Наприклад, ключі..." />
+                <button type="submit" class="btn btn-primary">Знайти <span aria-hidden="true">↗</span></button>
+            </form>
 
-    <p class="text-muted">
-        Онлайн-бюро знахідок Тернополя
-    </p>
-</div>
+            <div class="hero-quick-links">
+                <span>Швидкий перехід:</span>
+                <a asp-page="/Listings/Index" asp-route-type="Lost">Я загубив(-ла) річ <span aria-hidden="true">↗</span></a>
+                <a asp-page="/Listings/Index" asp-route-type="Found">Я знайшов(-ла) річ <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
 
-<section class="container mt-5">
-    <h2 class="mb-4">Категорії речей</h2>
+        <div class="col-lg-5">
+            <div class="hero-art" aria-label="Загублені й знайдені речі зустрічаються на ЗнайДе">
+                <div class="hero-art-orbit hero-art-orbit-one" aria-hidden="true"></div>
+                <div class="hero-art-orbit hero-art-orbit-two" aria-hidden="true"></div>
+                <div class="hero-art-spark hero-art-spark-one" aria-hidden="true">✳</div>
+                <div class="hero-art-spark hero-art-spark-two" aria-hidden="true">✦</div>
+                <div class="hero-art-topline"><span class="hero-art-dot"></span> Місце, де речі повертаються</div>
+                <div class="hero-art-card hero-art-card-lost">
+                    <span class="art-card-icon art-card-icon-lost" aria-hidden="true">?</span>
+                    <div><span class="art-card-tag">ЗАГУБЛЕНО</span><strong>Шукаємо разом</strong><small>Кожна деталь має значення</small></div>
+                </div>
+                <div class="hero-art-connector" aria-hidden="true"><span>♡</span></div>
+                <div class="hero-art-card hero-art-card-found">
+                    <span class="art-card-icon art-card-icon-found" aria-hidden="true">✓</span>
+                    <div><span class="art-card-tag">ЗНАЙДЕНО</span><strong>Повертаємо добро</strong><small>Одна добра дія — велика радість</small></div>
+                </div>
+                <div class="hero-art-bottomline">Тернопіль <span aria-hidden="true">↗</span> Місто небайдужих</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section categories-section" aria-labelledby="categories-title">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">ПОЧНІТЬ З ПОШУКУ</span>
+            <h2 id="categories-title">Що шукаємо сьогодні?</h2>
+            <p>Оберіть категорію — ми покажемо відповідні оголошення.</p>
+        </div>
+        <a asp-page="/Listings/Index" class="section-all-link">Усі оголошення <span aria-hidden="true">↗</span></a>
+    </div>
 
     @if (Model.Categories.Count == 0)
     {
-        <p>Категорій поки немає.</p>
+        <div class="empty-state"><p class="mb-0">Категорій поки немає. Спробуйте переглянути всі оголошення.</p></div>
     }
     else
     {
         <div class="row g-3">
             @foreach (var category in Model.Categories)
             {
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                @category.Name
-                            </h5>
-                            <p class="text-muted mb-0">
-                                Категорія №@category.CategoryId
-                            </p>
-                        </div>
-                    </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a class="category-tile" asp-page="/Listings/Index" asp-route-categoryId="@category.CategoryId">
+                        <span class="category-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M9 5V3m6 2V3M4 10h16M9 15h6" /></svg>
+                        </span>
+                        <span class="category-label">@category.Name</span>
+                        <span class="category-arrow" aria-hidden="true">↗</span>
+                    </a>
                 </div>
             }
         </div>
+    }
+</section>
+
+<section class="home-section how-section" aria-labelledby="how-title">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">УСЕ ПРОСТО</span>
+            <h2 id="how-title">Три кроки назустріч знахідці</h2>
+            <p>Трохи інформації — і ваша історія може мати щасливе завершення.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4"><div class="step-card"><span class="step-number">01</span><h3>Розкажіть про річ</h3><p>Створіть оголошення: опишіть загублену або знайдену річ і вкажіть місце.</p></div></div>
+        <div class="col-md-4"><div class="step-card"><span class="step-number">02</span><h3>Знайдіть збіг</h3><p>Скористайтеся пошуком і фільтрами або дочекайтеся заявки від іншої людини.</p></div></div>
+        <div class="col-md-4"><div class="step-card"><span class="step-number">03</span><h3>Домовтеся про повернення</h3><p>Обговоріть деталі в приватному чаті та підтвердьте передачу речі.</p></div></div>
+    </div>
+</section>
+
+<section class="home-cta" aria-labelledby="cta-title">
+    <div>
+        <span class="cta-kicker">ДОБРО ПОЧИНАЄТЬСЯ З ТЕБЕ</span>
+        <h2 id="cta-title">Допоможемо речам повернутися додому?</h2>
+        <p>Кожне оголошення — це ще один шанс знайти загублене.</p>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-light" asp-page="/Listings/Create">Додати оголошення <span aria-hidden="true">↗</span></a>
+    }
+    else
+    {
+        <a class="btn btn-light" asp-page="/Account/Register">Почати зараз <span aria-hidden="true">↗</span></a>
     }
 </section>
