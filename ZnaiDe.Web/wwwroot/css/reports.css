@@ -14,13 +14,37 @@
   .report-bar-row { gap: .4rem; }
 }
 @media print {
-  @page { size: A4; margin: 14mm; }
-  body { background: #fff !important; font-size: 10pt; }
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; color: #17263b !important; font-size: 10pt; }
+  body { display: block !important; min-height: 0 !important; }
   header, footer, .no-print { display: none !important; }
-  .report-page { padding: 0 !important; }
-  .report-card { break-inside: avoid; page-break-inside: avoid; }
-  .report-card .card-body { padding: .7rem; }
-  .card { box-shadow: none !important; border: 1px solid #aaa !important; }
-  .report-bar-track, .report-bar, .progress-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .table { font-size: 9pt; }
+  .site-main { min-height: 0 !important; padding: 0 !important; }
+  .site-main > .container { width: 100% !important; max-width: none !important; padding: 0 !important; }
+  .report-page { padding: 0 !important; line-height: 1.3; }
+  .report-page h1 { font-size: 17pt !important; }
+  .report-page h2 { font-size: 13pt !important; break-after: avoid; }
+  .report-page h3 { font-size: 10pt !important; break-after: avoid; }
+  .report-page p { margin-bottom: 5pt; }
+  .report-page .mb-4, .report-page .mb-3 { margin-bottom: 8pt !important; }
+  .report-page .row { --bs-gutter-x: 6pt; --bs-gutter-y: 4pt; }
+  .report-page .row > .col-md-3 { flex: 0 0 auto; width: 25% !important; }
+  .report-page .row > .col-md-4 { flex: 0 0 auto; width: 33.333333% !important; }
+  .report-page .row { break-inside: avoid; }
+  .report-page .card { display: block; box-shadow: none !important; border: 1px solid #aaa !important; border-radius: 5pt !important; background: #fff !important; }
+  .report-page .card-body, .report-page .report-metric { padding: 6pt !important; }
+  .report-page .fs-2 { font-size: 17pt !important; }
+  .report-page .report-card { break-inside: auto; page-break-inside: auto; }
+  .report-page .report-card:last-of-type { break-inside: avoid; }
+  .report-page .report-card-returns { break-inside: avoid; page-break-inside: avoid; }
+  .report-page .report-bar-row { margin-bottom: 4pt; break-inside: avoid; }
+  .report-page .report-bar-label { flex-basis: 80pt; white-space: normal; overflow: visible; }
+  .report-page .report-bar-track { height: 10pt; background: #eef1f5 !important; }
+  .report-page .progress { height: 10pt; }
+  .report-page .report-bar-track, .report-page .report-bar, .report-page .progress, .report-page .progress-bar, .report-page .table, .report-page .report-legend-lost, .report-page .report-legend-found { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report-page .table-responsive { overflow: visible !important; }
+  .report-page .table { font-size: 9pt; margin-bottom: 0; }
+  .report-page .table th, .report-page .table td { padding: 3pt 4pt !important; }
+  .report-page thead { display: table-header-group; }
+  .report-page tr { break-inside: avoid; page-break-inside: avoid; }
+  .report-page .report-note { margin: 0 !important; }
 }
