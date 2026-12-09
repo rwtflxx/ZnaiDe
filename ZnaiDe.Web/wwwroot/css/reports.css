@@ -44,6 +44,26 @@
   .report-page .table-responsive { overflow: visible !important; }
   .report-page .table { font-size: 9pt; margin-bottom: 0; }
   .report-page .table th, .report-page .table td { padding: 3pt 4pt !important; }
+  /* Keep printed tables legible independently of the screen theme. */
+  html[data-bs-theme] .report-page .table {
+    --bs-table-color: #17263b;
+    --bs-table-bg: #fff;
+    --bs-table-striped-color: #17263b;
+    --bs-table-striped-bg: #edf2f7;
+    --bs-table-border-color: #d6dee8;
+  }
+  html[data-bs-theme] .report-page .table th,
+  html[data-bs-theme] .report-page .table td {
+    color: #17263b !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border-color: #d6dee8 !important;
+  }
+  html[data-bs-theme] .report-page .table tbody tr:nth-child(odd) > * {
+    background: #edf2f7 !important;
+  }
+  html[data-bs-theme] .report-page .table thead th { background: #e2e8f0 !important; }
+  html[data-bs-theme] .report-page .progress { background: #e2e8f0 !important; }
   .report-page thead { display: table-header-group; }
   .report-page tr { break-inside: avoid; page-break-inside: avoid; }
   .report-page .report-note { margin: 0 !important; }

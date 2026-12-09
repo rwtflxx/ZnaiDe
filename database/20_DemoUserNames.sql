@@ -19,8 +19,13 @@ BEGIN TRY
     FROM dbo.Users u JOIN @Names n ON u.Email = n.Email
     WHERE u.DisplayName = n.OldName AND u.Role = n.Role;
     DECLARE @Changed INT = @@ROWCOUNT;
+    -- Local seed accounts use non-deliverable .test addresses.
+    UPDATE u SET EmailConfirmed = 1
+    FROM dbo.Users u JOIN @Names n ON u.Email = n.Email
+    WHERE u.Role = n.Role AND u.EmailConfirmed = 0;
+    DECLARE @Confirmed INT = @@ROWCOUNT;
     COMMIT TRANSACTION;
-    SELECT @Changed AS UpdatedUsers;
+    SELECT @Changed AS UpdatedUsers, @Confirmed AS ConfirmedDemoUsers;
     SELECT u.UserId, u.DisplayName, u.Role FROM dbo.Users u
     JOIN @Names n ON u.Email = n.Email ORDER BY u.UserId;
 END TRY
