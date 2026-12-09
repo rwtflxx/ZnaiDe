@@ -30,13 +30,13 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Locations WHERE District = N'Сонячний' 
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'admin@znaide.test')
     INSERT dbo.Users(DisplayName, Email, PasswordHash, Role)
-    VALUES (N'Адміністратор (демо)', N'admin@znaide.test', N'AQAAAAIAAYagAAAAEPke6Tn9uhTpgRtfzHFFJJYCgdO8j8NMWZFCkdl/AMFy5yOpndWUEno5ZpOkqIMz5w==', N'Admin');
+    VALUES (N'Адміністратор', N'admin@znaide.test', N'AQAAAAIAAYagAAAAEPke6Tn9uhTpgRtfzHFFJJYCgdO8j8NMWZFCkdl/AMFy5yOpndWUEno5ZpOkqIMz5w==', N'Admin');
 IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'andrii@znaide.test')
     INSERT dbo.Users(DisplayName, Email, PasswordHash)
-    VALUES (N'Андрій (демо)', N'andrii@znaide.test', N'AQAAAAIAAYagAAAAEA/OZtiKCw3H3rtagTAubM0bslvj9cRMG+SBQf8NWflbfExeZN53pFifeOTFxqO82w==');
+    VALUES (N'Андрій', N'andrii@znaide.test', N'AQAAAAIAAYagAAAAEA/OZtiKCw3H3rtagTAubM0bslvj9cRMG+SBQf8NWflbfExeZN53pFifeOTFxqO82w==');
 IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'olena@znaide.test')
     INSERT dbo.Users(DisplayName, Email, PasswordHash)
-    VALUES (N'Олена (демо)', N'olena@znaide.test', N'AQAAAAIAAYagAAAAEEkqhXGimHtI422rdrx+GGp9fSbP7pnHa3DZpy0T5K6PB72XcEdxLOXSuwebyyO38w==');
+    VALUES (N'Олена', N'olena@znaide.test', N'AQAAAAIAAYagAAAAEEkqhXGimHtI422rdrx+GGp9fSbP7pnHa3DZpy0T5K6PB72XcEdxLOXSuwebyyO38w==');
 
 DECLARE @AndriiId INT = (SELECT UserId FROM dbo.Users WHERE Email = N'andrii@znaide.test');
 DECLARE @OlenaId INT = (SELECT UserId FROM dbo.Users WHERE Email = N'olena@znaide.test');

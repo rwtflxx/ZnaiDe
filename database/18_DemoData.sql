@@ -18,18 +18,20 @@ BEGIN TRY
 
     DECLARE @People TABLE (N INT PRIMARY KEY, DisplayName NVARCHAR(100), Email NVARCHAR(255));
     INSERT @People VALUES
-        (1, N'Марія (демо 38)', N'demo38-1@znaide.test'),
-        (2, N'Олег (демо 38)', N'demo38-2@znaide.test'),
-        (3, N'Ірина (демо 38)', N'demo38-3@znaide.test'),
-        (4, N'Дмитро (демо 38)', N'demo38-4@znaide.test'),
-        (5, N'Софія (демо 38)', N'demo38-5@znaide.test'),
-        (6, N'Максим (демо 38)', N'demo38-6@znaide.test');
+        (1, N'Марія', N'demo38-1@znaide.test'),
+        (2, N'Олег', N'demo38-2@znaide.test'),
+        (3, N'Ірина', N'demo38-3@znaide.test'),
+        (4, N'Дмитро', N'demo38-4@znaide.test'),
+        (5, N'Софія', N'demo38-5@znaide.test'),
+        (6, N'Максим', N'demo38-6@znaide.test');
     DECLARE @Existing INT = (SELECT COUNT(*) FROM dbo.Users u JOIN @People p ON p.Email = u.Email);
     IF @Existing <> 0
     BEGIN
         IF @Existing = 6 AND NOT EXISTS (
             SELECT 1 FROM dbo.Users u JOIN @People p ON p.Email = u.Email
-            WHERE u.DisplayName <> p.DisplayName OR u.Role <> N'User')
+            WHERE (u.DisplayName <> p.DisplayName
+                AND u.DisplayName <> CONCAT(p.DisplayName, N' (демо 38)'))
+                OR u.Role <> N'User')
         BEGIN
             COMMIT TRANSACTION;
             PRINT N'Демо-акаунти вже існують. Повторний імпорт пропущено; наявні дані не змінено.';
