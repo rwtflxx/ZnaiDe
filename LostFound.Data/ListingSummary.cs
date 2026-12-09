@@ -5,6 +5,8 @@ public class ListingSummary
 {
     public int ListingId { get; set; }
 
+    public int? PreviewPhotoId { get; set; }
+
     public string Type { get; set; } = string.Empty;
 
     public string Title { get; set; } = string.Empty;

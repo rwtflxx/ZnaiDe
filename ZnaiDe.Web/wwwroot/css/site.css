@@ -165,13 +165,16 @@ h1, h2, h3, h4, h5, h6 { color: var(--zn-ink); letter-spacing: -.035em; }
 .results-count strong { color: var(--zn-primary); }
 .listing-card { display: flex; flex-direction: column; border: 1px solid var(--zn-border); border-radius: 20px; background: white; overflow: hidden; box-shadow: 0 5px 22px rgba(24,42,80,.035); transition: transform .2s ease, box-shadow .2s ease; }
 .listing-card:hover { transform: translateY(-3px); box-shadow: 0 16px 38px rgba(24,42,80,.1); }
-.listing-card-visual { position: relative; display: flex; align-items: center; justify-content: center; height: 136px; overflow: hidden; }
+.listing-card-visual { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; max-height: 300px; flex-shrink: 0; overflow: hidden; }
 .listing-card-visual::before { content: ""; position: absolute; width: 220px; height: 220px; border: 1px solid rgba(255,255,255,.65); border-radius: 50%; left: -40px; top: -126px; }
 .listing-card-visual::after { content: ""; position: absolute; width: 150px; height: 150px; border: 1px solid rgba(255,255,255,.65); border-radius: 50%; right: -40px; bottom: -95px; }
 .listing-lost { background: linear-gradient(125deg, #fdebd6, #fff7e8); color: #d58c29; }
 .listing-found { background: linear-gradient(125deg, #d5f8ec, #ebfaf7); color: #219878; }
 .listing-visual-symbol { display: grid; place-items: center; width: 66px; height: 66px; border: 1px solid rgba(255,255,255,.9); border-radius: 21px; background: rgba(255,255,255,.62); font-size: 2.3rem; font-weight: 700; }
 .listing-visual-label { position: absolute; bottom: 11px; left: 17px; color: rgba(25,66,80,.43); font-size: .6rem; font-weight: 850; letter-spacing: .13em; }
+.listing-card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; z-index: 3; }
+.listing-card-photo-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(22px) brightness(.83); transform: scale(1.18); z-index: 2; pointer-events: none; }
+.listing-card-photo[hidden], .listing-card-photo[hidden] + .listing-card-photo-backdrop { display: none; }
 .listing-card-content { flex: 1; padding: 22px 23px 17px; }
 .listing-type { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 100px; font-size: .72rem; font-weight: 800; }
 .listing-type span { font-size: .48rem; }

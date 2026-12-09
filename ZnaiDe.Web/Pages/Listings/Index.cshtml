@@ -84,6 +84,15 @@
                         <div class="listing-card-visual @(listing.Type == "Found" ? "listing-found" : "listing-lost")">
                             <span class="listing-visual-symbol" aria-hidden="true">@(listing.Type == "Found" ? "✓" : "?")</span>
                             <span class="listing-visual-label">ЗНАЙДЕ / ТЕРНОПІЛЬ</span>
+                            @if (listing.PreviewPhotoId is int photoId)
+                            {
+                                var previewUrl = Url.Page("/Listings/Details", "Photo", new { id = listing.ListingId, photoId });
+                                <img class="listing-card-photo"
+                                     src="@previewUrl"
+                                     alt="@listing.Title" loading="lazy" decoding="async" />
+                                <img class="listing-card-photo-backdrop"
+                                     src="@previewUrl" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                            }
                         </div>
                         <div class="listing-card-content">
                             <span class="listing-type @(listing.Type == "Found" ? "type-found" : "type-lost")">

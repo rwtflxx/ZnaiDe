@@ -29,7 +29,8 @@ public partial class ListingRepository
                 c.Name AS CategoryName,
                 loc.District,
                 loc.Name AS LocationName,
-                u.DisplayName AS AuthorName
+                u.DisplayName AS AuthorName,
+                photo.PhotoId AS PreviewPhotoId
             FROM dbo.Listings AS l
             INNER JOIN dbo.Categories AS c
                 ON l.CategoryId = c.CategoryId
@@ -37,6 +38,12 @@ public partial class ListingRepository
                 ON l.LocationId = loc.LocationId
             INNER JOIN dbo.Users AS u
                 ON l.AuthorId = u.UserId
+            OUTER APPLY (
+                SELECT TOP (1) p.PhotoId
+                FROM dbo.ListingPhotos AS p
+                WHERE p.ListingId = l.ListingId
+                ORDER BY p.IsPrimary DESC, p.PhotoId
+            ) AS photo
             WHERE l.Status = N'Active'
               AND (@Type IS NULL OR l.Type = @Type)
               AND (@Search IS NULL OR l.Title LIKE N'%' + @Search + N'%')
@@ -70,7 +77,8 @@ public partial class ListingRepository
                 CategoryName = reader.GetString(4),
                 District = reader.GetString(5),
                 LocationName = reader.GetString(6),
-                AuthorName = reader.GetString(7)
+                AuthorName = reader.GetString(7),
+                PreviewPhotoId = reader.IsDBNull(8) ? null : reader.GetInt32(8)
             });
         }
 

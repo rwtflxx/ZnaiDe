@@ -23,3 +23,10 @@
         updateButton();
     });
 })();
+
+// Keep the existing catalog placeholder if a stored image is unavailable.
+for (const photo of document.querySelectorAll('.listing-card-photo')) {
+    const hideBrokenPhoto = () => { photo.hidden = true; };
+    photo.addEventListener('error', hideBrokenPhoto, { once: true });
+    if (photo.complete && photo.naturalWidth === 0) hideBrokenPhoto();
+}
