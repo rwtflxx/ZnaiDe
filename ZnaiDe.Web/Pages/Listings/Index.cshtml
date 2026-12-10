@@ -53,6 +53,15 @@
                     }
                 </select>
             </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label class="form-label" for="dateFrom">Дата події від</label>
+                <input id="dateFrom" name="dateFrom" type="date" value="@Model.DateFrom" class="form-control" />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label class="form-label" for="dateTo">Дата події до</label>
+                <input id="dateTo" name="dateTo" type="date" value="@Model.DateTo" class="form-control" />
+            </div>
+            <div class="col-12" asp-validation-summary="All"></div>
             <div class="col-12 d-flex flex-wrap align-items-center gap-2 catalog-filter-actions">
                 <button type="submit" class="btn btn-primary">Шукати оголошення <span aria-hidden="true">↗</span></button>
                 <a asp-page="/Listings/Index" class="btn btn-outline-secondary">Очистити фільтри</a>
@@ -65,7 +74,11 @@
         <span class="results-count">Оголошень: <strong>@Model.Listings.Count</strong></span>
     </div>
 
-    @if (Model.Listings.Count == 0)
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <p role="status">Виправте параметри пошуку.</p>
+    }
+    else if (Model.Listings.Count == 0)
     {
         <div class="empty-state catalog-empty" role="status">
             <span class="empty-state-symbol" aria-hidden="true">⌕</span>

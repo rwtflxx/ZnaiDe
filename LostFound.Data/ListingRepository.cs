@@ -16,8 +16,13 @@ public partial class ListingRepository
         string? type = null,
         string? search = null,
         int? categoryId = null,
-        string? district = null)
+        string? district = null,
+        DateTime? dateFrom = null,
+        DateTime? dateTo = null)
     {
+        if (dateFrom.HasValue && dateTo.HasValue && dateFrom.Value.Date > dateTo.Value.Date)
+            throw new ArgumentException("Invalid event date range.", nameof(dateTo));
+
         var listings = new List<ListingSummary>();
 
         const string sql = """
@@ -49,6 +54,8 @@ public partial class ListingRepository
               AND (@Search IS NULL OR l.Title LIKE N'%' + @Search + N'%')
               AND (@CategoryId IS NULL OR l.CategoryId = @CategoryId)
               AND (@District IS NULL OR loc.District = @District)
+              AND (@DateFrom IS NULL OR l.EventDate >= @DateFrom)
+              AND (@DateTo IS NULL OR l.EventDate <= @DateTo)
             ORDER BY l.CreatedAt DESC, l.ListingId DESC;
             """;
 
@@ -64,6 +71,11 @@ public partial class ListingRepository
             categoryId.HasValue ? categoryId.Value : DBNull.Value;
         command.Parameters.Add("@District", SqlDbType.NVarChar, 100).Value =
             string.IsNullOrWhiteSpace(district) ? DBNull.Value : district;
+
+        command.Parameters.Add("@DateFrom", SqlDbType.Date).Value =
+            (object?)dateFrom?.Date ?? DBNull.Value;
+        command.Parameters.Add("@DateTo", SqlDbType.Date).Value =
+            (object?)dateTo?.Date ?? DBNull.Value;
 
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())

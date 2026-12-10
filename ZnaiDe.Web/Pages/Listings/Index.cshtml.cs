@@ -1,3 +1,4 @@
+using System.Globalization;
 using LostFound.Data;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -25,11 +26,16 @@ public class IndexModel : PageModel
     public int? SelectedCategoryId { get; private set; }
     public string? SelectedDistrict { get; private set; }
 
+    public string? DateFrom { get; private set; }
+    public string? DateTo { get; private set; }
+
     public async Task OnGetAsync(
         string? type,
         string? search,
         int? categoryId,
-        string? district)
+        string? district,
+        string? dateFrom = null,
+        string? dateTo = null)
     {
         SelectedType = type is "Lost" or "Found" ? type : null;
         Search = string.IsNullOrWhiteSpace(search)
@@ -42,7 +48,31 @@ public class IndexModel : PageModel
 
         Categories = await _categoryRepository.GetAllAsync();
         Districts = await _listingRepository.GetDistrictsAsync();
+        DateFrom = dateFrom;
+        DateTo = dateTo;
+        bool fromValid = TryParseDate(dateFrom, out var from);
+        bool toValid = TryParseDate(dateTo, out var to);
+        if (!fromValid || !toValid)
+        {
+            ModelState.AddModelError(string.Empty, "Введіть коректні дати події.");
+            return;
+        }
+        if (from.HasValue && to.HasValue && from.Value > to.Value)
+        {
+            ModelState.AddModelError(string.Empty, "Початкова дата не може бути пізнішою за кінцеву.");
+            return;
+        }
         Listings = await _listingRepository.GetActiveAsync(
-            SelectedType, Search, SelectedCategoryId, SelectedDistrict);
+            SelectedType, Search, SelectedCategoryId, SelectedDistrict, from, to);
+    }
+
+    private static bool TryParseDate(string? text, out DateTime? date)
+    {
+        date = null;
+        if (string.IsNullOrWhiteSpace(text)) return true;
+        if (!DateTime.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var parsed)) return false;
+        date = parsed.Date;
+        return true;
     }
 }

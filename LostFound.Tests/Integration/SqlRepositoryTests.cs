@@ -168,6 +168,36 @@ public sealed class SqlRepositoryTests : IAsyncLifetime
     }
 
     [SqlFact]
+    public async Task ActiveListings_FilterByEventDateAndOtherParameters()
+    {
+        var create = new ListingCreateRepository(_connection);
+        var read = new ListingRepository(_connection);
+        var day = DateTime.UtcNow.Date.AddDays(-2);
+        var before = NewItem();
+        before.EventDate = day.AddDays(-1);
+        var beforeId = await create.CreateAsync(before);
+        var match = NewItem();
+        match.EventDate = day;
+        var matchId = await create.CreateAsync(match);
+        var after = NewItem();
+        after.EventDate = day.AddDays(1);
+        var afterId = await create.CreateAsync(after);
+
+        Assert.Equal(3, (await read.GetActiveAsync()).Count);
+        Assert.Equal(matchId, Assert.Single(await read.GetActiveAsync(
+            type: "Found", search: "Test item", categoryId: _category,
+            district: "Test district", dateFrom: day, dateTo: day)).ListingId);
+        Assert.Equal(new[] { beforeId, matchId }, (await read.GetActiveAsync(dateTo: day))
+            .Select(x => x.ListingId).OrderBy(x => x).ToArray());
+        Assert.Equal(new[] { matchId, afterId }, (await read.GetActiveAsync(dateFrom: day))
+            .Select(x => x.ListingId).OrderBy(x => x).ToArray());
+        Assert.Empty(await read.GetActiveAsync(dateTo: day.AddDays(-2)));
+        Assert.Empty(await read.GetActiveAsync(type: "Lost", dateFrom: day, dateTo: day));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            read.GetActiveAsync(dateFrom: day.AddDays(1), dateTo: day));
+    }
+
+    [SqlFact]
     public async Task CreateListingWithPhoto_RollsBackWhenSecondInsertFails()
     {
         var create = new ListingCreateRepository(_connection);
