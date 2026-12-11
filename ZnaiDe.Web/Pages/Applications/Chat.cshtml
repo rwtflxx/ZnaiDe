@@ -66,6 +66,14 @@
                     <svg class="messenger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </summary>
                 <div class="messenger-return-body">
+                    @if (progress.CanInitiate || progress.CanConfirm)
+                    {
+                        <div class="alert alert-warning py-2 mb-3" role="note">
+                            <strong>Безпечне повернення.</strong> «ЗнайДе» не перевіряє право власності на річ.
+                            Перед передачею переконайтеся, що її отримує належна особа. Не підтверджуйте повернення до фактичної передачі.
+                            <a asp-page="/Terms" class="alert-link">Правила користування</a>.
+                        </div>
+                    }
                     @if (progress.Status == "Confirmed")
                     {
                         <p class="mb-0">Річ повернено. Обидві сторони підтвердили передачу, оголошення закрите.</p>
