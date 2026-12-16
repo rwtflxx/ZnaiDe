@@ -15,7 +15,7 @@
 
 1. Зробити резервну копію `ZnaiDeDB`.
 2. Застосувати патч №31 поверх №30, перевірити `dotnet build && dotnet test`.
-3. Виконати `database/17_AddListingComplaints.sql` в SSMS на `ZnaiDeDB`. Має вийти `DboTableCount = 9`, `ReportColumnsCount = 7`.
+3. Виконати `database/10_AddListingComplaints.sql` в SSMS на `ZnaiDeDB`. Має вийти `DboTableCount = 9`, `ReportColumnsCount = 7`.
 4. Запустити вебзастосунок та перевірити двома звичайними акаунтами й адміном.
 
 ## Сценарій перевірки

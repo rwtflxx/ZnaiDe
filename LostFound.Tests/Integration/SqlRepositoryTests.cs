@@ -36,8 +36,8 @@ public sealed class SqlRepositoryTests : IAsyncLifetime
             await ExecuteAsync(_master, $"CREATE DATABASE [{_database}];");
             _created = true;
             string[] scripts = ["02_CreateTables.sql", "03_Indexes.sql", "05_StoredProcedures.sql",
-                "12_AddEmailCodeConfirmation.sql", "14_AddPasswordReset.sql", "15_AddReturnReminders.sql",
-                "16_AddUserProfile.sql", "17_AddListingComplaints.sql"];
+                "06_AddEmailCodeConfirmation.sql", "07_AddPasswordReset.sql", "08_AddReturnReminders.sql",
+                "09_AddUserProfile.sql", "10_AddListingComplaints.sql"];
             foreach (var script in scripts)
             {
                 var sql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "IntegrationSql", script));

@@ -1,4 +1,4 @@
--- ЗнайДе: 07 / Діагностика після запуску файлів 01–05.
+-- ЗнайДе: 16 / Діагностика після запуску файлів 01–05.
 USE [ZnaiDeDB];
 GO
 SELECT DB_NAME() AS DatabaseName, COUNT(*) AS DboTableCount

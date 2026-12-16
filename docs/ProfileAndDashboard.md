@@ -5,7 +5,7 @@
 ## База даних
 
 1. Зробіть резервну копію `ZnaiDeDB`.
-2. У SSMS запустіть `database/16_AddUserProfile.sql`.
+2. У SSMS запустіть `database/09_AddUserProfile.sql`.
 3. Скрипт має показати `DboTableCount = 9` і три стовпці `Phone`, `AvatarData`, `AvatarContentType`.
 
 Скрипт повторно запускати безпечно: він перевіряє наявність полів. Свіжа інсталяція врахована в `02_CreateTables.sql`.
